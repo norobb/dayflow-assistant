@@ -8,7 +8,7 @@
 
 [![Deploy](https://github.com/norobb/dayflow-assistant/actions/workflows/deploy.yml/badge.svg)](https://github.com/norobb/dayflow-assistant/actions/workflows/deploy.yml)
 [![Android](https://github.com/norobb/dayflow-assistant/actions/workflows/android.yml/badge.svg)](https://github.com/norobb/dayflow-assistant/actions/workflows/android.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-641C24.svg)](LICENSE)
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
 
 [![Download latest APK](https://img.shields.io/badge/Download-latest%20CI%20APK-641C24?style=for-the-badge&logo=android&logoColor=white)](https://github.com/norobb/dayflow-assistant/releases/download/ci-latest/dayflow-ci.apk)
 
@@ -125,4 +125,4 @@ Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) for branch st
 
 ## License
 
-Released under the [MIT License](LICENSE).
+Released under the [MITNC-1.0](LICENSE) (MIT + NO CLAUDE License).
