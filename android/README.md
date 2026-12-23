@@ -44,6 +44,7 @@ android/app/src/main/java/com/dayflow/app/
     ├── today/                  # TodayScreen & TodayViewModel (Emotional center of Dayflow)
     ├── tasks/                  # TasksScreen & TasksViewModel (Interactive task management)
     ├── reminders/              # RemindersScreen & RemindersViewModel (Scheduled reminder management)
+    ├── review/                 # WeeklyReviewScreen (done / moved / open, suggestions for next week)
     ├── intelligence/           # IntelligenceScreen (Screen intelligence context streams)
     └── settings/               # SettingsScreen & SettingsViewModel (Language, Haptics, AI provider)
 ```
