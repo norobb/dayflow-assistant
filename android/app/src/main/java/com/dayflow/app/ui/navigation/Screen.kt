@@ -6,5 +6,6 @@ sealed class Screen(val route: String) {
     object Tasks : Screen("tasks")
     object Reminders : Screen("reminders")
     object Intelligence : Screen("intelligence")
+    object Review : Screen("review")
     object Settings : Screen("settings")
 }

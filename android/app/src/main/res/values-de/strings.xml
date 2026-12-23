@@ -473,4 +473,15 @@
     <string name="onb_perm_overlay_why">Schwebende Blase und Schnell-Overlays</string>
     <string name="onb_perm_alarm">Exakte Wecker</string>
     <string name="onb_perm_alarm_why">Erinnerungen auf die Minute</string>
+    <string name="review_title">Wochenrückblick</string>
+    <string name="review_counts">Erledigt: %1$d · Verschoben: %2$d · Offen: %3$d</string>
+    <string name="review_empty">Für diese Woche gibt es noch nichts zurückzublicken.</string>
+    <string name="review_done">Erledigt</string>
+    <string name="review_past_events">Vergangene Termine: %1$d</string>
+    <string name="review_postponed">Verschoben</string>
+    <string name="review_open">Offen</string>
+    <string name="review_move_to">Auf %1$s legen</string>
+    <string name="review_next_week">Nächste Woche</string>
+    <string name="review_hint_split">„%1$s“ wurde %2$d-mal verschoben. Aufteilen oder streichen.</string>
+    <string name="review_hint_busy">%1$s ist schon voll (%2$d Einträge). Lieber nichts dazulegen.</string>
 </resources>

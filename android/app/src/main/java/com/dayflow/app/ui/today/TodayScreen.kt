@@ -24,6 +24,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.CheckCircleOutline
@@ -89,7 +90,8 @@ import java.util.Date
 fun TodayScreen(
     viewModel: TodayViewModel,
     onSettingsClick: () -> Unit,
-    onViewTasks: () -> Unit = {}
+    onViewTasks: () -> Unit = {},
+    onReviewClick: () -> Unit = {}
 ) {
     val state by viewModel.uiState.collectAsState()
     val locale = LocalConfiguration.current.locales[0]
@@ -105,8 +107,13 @@ fun TodayScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 DayflowLogoHeader(symbolSize = 32.dp)
-                IconButton(onClick = onSettingsClick) {
-                    Icon(Icons.Default.Settings, contentDescription = stringResource(R.string.settings_title), tint = MaterialTheme.colorScheme.onBackground)
+                Row {
+                    IconButton(onClick = onReviewClick) {
+                        Icon(Icons.Default.DateRange, contentDescription = stringResource(R.string.review_title), tint = MaterialTheme.colorScheme.onBackground)
+                    }
+                    IconButton(onClick = onSettingsClick) {
+                        Icon(Icons.Default.Settings, contentDescription = stringResource(R.string.settings_title), tint = MaterialTheme.colorScheme.onBackground)
+                    }
                 }
             }
             Text(
