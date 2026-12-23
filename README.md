@@ -38,7 +38,7 @@ Dayflow turns scattered information (chat messages, screenshots, PDFs and voice 
 message · screenshot · PDF · voice note
                  │
                  ▼
-        AI analysis (Gemini, or the local fallback)
+        AI analysis (on-device or a model you choose)
                  │
                  ▼
    events · tasks · reminders · insights
@@ -109,8 +109,12 @@ See [`.env.example`](.env.example) for all options. Never commit real keys.
 - [x] Localization (en / de / es)
 - [x] Native Android app (beta)
 - [x] Screen Intelligence and Screen Agent (Android)
-- [ ] Multi-provider AI abstraction
+- [x] Multi-provider AI (Android): on-device, Gemini, Anthropic-compatible, OpenAI-compatible
 - [ ] Server-side API proxy
+
+## Local models (Android)
+
+In **Settings → AI provider & model** choose **OpenAI-compatible** and enter your server's address and model ID, e.g. Ollama `http://192.168.1.10:11434` or LM Studio `http://192.168.1.10:1234` (on the emulator, the host machine is `10.0.2.2`). The API key can stay empty. The server must listen on the network, not only on `localhost` (Ollama: `OLLAMA_HOST=0.0.0.0`). Over plain `http://` the content is sent unencrypted, so use it only on a network you trust.
 
 ## Documentation
 

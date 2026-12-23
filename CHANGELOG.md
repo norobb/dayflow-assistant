@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — Android: local models
+
+- OpenAI-compatible provider: a server address without a path gets `/v1`; a pasted `/chat/completions` is removed; a missing `http://` or `https://` is reported.
+- Works with LM Studio (retry without `response_format`), text-only models (retry without the image) and reasoning models (`<think>` blocks removed).
+- Connection test says when the provider is not configured instead of "Works".
+- PDFs and audio are no longer handed to the OpenAI-compatible provider; only their recognized text is sent.
+
 ## 2026-11-23 — Website: simulator matches Android 2.1
 
 - Phone simulator rebuilt after the Android 2.1 app: serif titles, date line, context note with ink rule, compact "Today, understood." list, planner timeline, floating bottom bar with the central Understand button, Context flow tab.

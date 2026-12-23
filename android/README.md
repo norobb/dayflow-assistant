@@ -28,8 +28,11 @@ android/app/src/main/java/com/dayflow/app/
 │
 ├── ai/
 │   ├── AIProvider.kt           # Multi-engine provider-agnostic abstraction
-│   ├── LocalMockProvider.kt    # Deterministic local offline engine with scenario presets
-│   ├── GeminiProvider.kt       # Secure proxy architecture (no client-side hardcoded secrets)
+│   ├── LocalProvider.kt        # On-device analysis (offline, default and fallback)
+│   ├── GeminiProvider.kt       # Gemini API (or a gateway in front of it)
+│   ├── ClaudeProvider.kt       # Anthropic Messages API endpoints
+│   ├── OpenAICompatibleProvider.kt # Chat Completions: OpenAI, OpenRouter, Ollama, LM Studio
+│   ├── CloudPrompt.kt          # Shared prompt, response parsing and HTTP
 │   └── DayflowAnalyzer.kt      # AI engine orchestrator
 │
 ├── integrations/
@@ -68,7 +71,7 @@ Every feature announced on the Dayflow website is implemented and was tested on 
 | Smart verified actions | `SmartActionPlanner`: open link, route, dial, e-mail, reply / running-late drafts (SMS or share sheet) — always confirmed, never sent by Dayflow |
 | Human confirmation | `VerificationCard`: every item can be unchecked or edited before saving |
 | Personal context | Vocabulary (term → meaning), routines (weekdays + time), learned frequent contacts (`PersonalRepository`) |
-| Multi-provider model settings | On-device, Gemini, Anthropic-compatible (Messages API: Claude gateways, Ollama, LiteLLM), OpenAI-compatible (OpenAI, OpenRouter, Ollama); optional gateway URL, retry on 429/503, cloud failures fall back to on-device |
+| Multi-provider model settings | On-device, Gemini, Anthropic-compatible (Messages API: Claude gateways, Ollama, LiteLLM), OpenAI-compatible (OpenAI, OpenRouter, Ollama, LM Studio; images only as media, text-only models get the recognized text); optional gateway URL, retry on 429/503, cloud failures fall back to on-device |
 | System automation workflows | Morning briefing, reminder before each event, suggestions from messages, task clean-up (`AutomationScheduler`, `ItemCommitter`) |
 | Privacy & transparency | Explicit permissions, notifications always analyzed on device, activity log of everything Dayflow did and what went to a cloud model |
 | Sound & haptics | Synthesized UI tones (click, analyze, success fifth, toggle) and haptics, each switchable |

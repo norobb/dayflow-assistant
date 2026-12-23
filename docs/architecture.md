@@ -94,17 +94,15 @@ All three views update simultaneously. Framer Motion `AnimatePresence` handles e
 
 ### `src/services/dayflowAnalyzer.ts`
 
-Provider-agnostic AI abstraction layer.
+Provider-agnostic AI abstraction layer of the web demo.
 
 ```
 AIProvider (interface)
-  └── GeminiProvider (implementation)
-        └── @google/genai SDK → Gemini API
+  └── GeminiProvider (implementation, no network calls)
 ```
 
-- When `GEMINI_API_KEY` is present: calls Gemini for live natural-language analysis.
-- When not present (or on error): falls back to a deterministic `PRESETS` local dataset — all four demo scenarios work without an API key.
-- Future providers (`OpenAIProvider`, `ClaudeProvider`, server-side proxy) can be added by implementing `AIProvider` without changing component interfaces.
+- The four demo scenarios return the deterministic `PRESETS` dataset; custom input returns a fixed example result. No API is called, and no component imports the service yet.
+- The working multi-provider implementation is in the Android app: `android/app/src/main/java/com/dayflow/app/ai/` (on-device, Gemini, Anthropic-compatible, OpenAI-compatible).
 
 ---
 
@@ -185,7 +183,5 @@ AndroidSimulator (container: 340×680px)
 
 The following are planned but not implemented:
 
-- **Native Android application** — Kotlin / Jetpack Compose. Lives on the `android` branch. No Android code exists yet.
-- **Server-side API proxy** — Removes `GEMINI_API_KEY` from the client bundle.
-- **Multi-provider AI** — `OpenAIProvider`, `ClaudeProvider` implementing the existing `AIProvider` interface.
-- **Android CI/CD** — Gradle build + signing workflow on the `android` branch.
+- **Server-side API proxy** — Keeps cloud API keys off the client.
+- **Multi-provider AI on the web** — Real providers behind the web `AIProvider` interface (the Android app already has them).
