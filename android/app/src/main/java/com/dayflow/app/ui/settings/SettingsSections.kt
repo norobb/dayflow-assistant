@@ -152,6 +152,7 @@ fun AiProvidersSection(selected: String, geminiKey: String, geminiModel: String,
     )
     val sample = stringResource(R.string.provider_test_sample)
     val okText = stringResource(R.string.provider_test_ok)
+    val notConfigured = stringResource(R.string.provider_test_not_configured)
     DayflowCard {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             CardHeader(Icons.Outlined.AutoAwesome, stringResource(R.string.settings_ai_provider_model))
@@ -191,9 +192,11 @@ fun AiProvidersSection(selected: String, geminiKey: String, geminiModel: String,
             TextButton(enabled = !testing, onClick = {
                 testing = true; testResult = null
                 scope.launch {
-                    val r = withContext(Dispatchers.IO) { app.analyzer.analyze(SourceType.MESSAGE, sample) }
-                    testResult = if (r.errorMessage != null) "⚠ " + r.errorMessage
-                    else okText + " " + (r.events.firstOrNull()?.let { "${it.title} · ${it.dateLabel} ${it.time}" } ?: r.summaryText)
+                    testResult = if (!app.analyzer.isConfigured()) "⚠ " + notConfigured else {
+                        val r = withContext(Dispatchers.IO) { app.analyzer.analyze(SourceType.MESSAGE, sample) }
+                        if (r.errorMessage != null) "⚠ " + r.errorMessage
+                        else okText + " " + (r.events.firstOrNull()?.let { "${it.title} · ${it.dateLabel} ${it.time}" } ?: r.summaryText)
+                    }
                     testing = false
                 }
             }) { Text(stringResource(if (testing) R.string.provider_testing else R.string.provider_test)) }

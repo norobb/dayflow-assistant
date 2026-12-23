@@ -43,13 +43,7 @@ class DayflowAnalyzer(
             contacts = personal.contacts(),
             baseUrl = baseUrl
         )
-        val cloudReady = when (providerId) {
-            LOCAL -> false
-            OPENAI -> apiKey.isNotBlank() || baseUrl.isNotBlank()
-            CLAUDE -> baseUrl.isNotBlank()
-            else -> apiKey.isNotBlank()
-        }
-        val effective = if (cloudReady) providerId else LOCAL
+        val effective = if (cloudReady(providerId, apiKey, baseUrl)) providerId else LOCAL
 
         // Convert media to text on the device when the provider cannot read it natively.
         val mime = mimeType.orEmpty()
@@ -78,7 +72,7 @@ class DayflowAnalyzer(
         }
         val text = listOfNotNull(rawInput?.takeIf { it.isNotBlank() }, extracted).joinToString("\n")
         // Media the provider can read itself is sent as-is; otherwise only the extracted text leaves.
-        val sendMedia = if (needsText && effective != OPENAI) null else mediaBytes
+        val sendMedia = mediaBytes?.takeIf { if (effective == OPENAI) mime.startsWith("image/") else !needsText }
 
         val provider = providers.getValue(effective)
         var result = provider.analyze(type, text, sendMedia, mimeType, apiKey, model, ctx)
@@ -101,6 +95,20 @@ class DayflowAnalyzer(
         }
         // Show the user what was read (OCR / transcript) so they can verify it.
         return if (extracted != null) result.copy(inputSnippet = extracted.take(600)) else result
+    }
+
+    /** False when the selected cloud provider lacks its key or URL, so [analyze] would silently stay on device. */
+    suspend fun isConfigured(): Boolean {
+        val providerId = prefs.getAiProvider().first().lowercase()
+        val apiKey = if (providerId == GEMINI) prefs.getGeminiApiKey().first() else prefs.stringPref(PrefKeys.apiKey(providerId)).first()
+        return cloudReady(providerId, apiKey, prefs.stringPref(PrefKeys.baseUrl(providerId)).first())
+    }
+
+    private fun cloudReady(providerId: String, apiKey: String, baseUrl: String) = when (providerId) {
+        GEMINI -> apiKey.isNotBlank()
+        OPENAI -> apiKey.isNotBlank() || baseUrl.isNotBlank()
+        CLAUDE -> baseUrl.isNotBlank()
+        else -> false
     }
 
     /**

@@ -369,6 +369,7 @@
     <string name="provider_test">Test</string>
     <string name="provider_testing">Testing…</string>
     <string name="provider_test_ok">Works:</string>
+    <string name="provider_test_not_configured">Not configured yet: enter the API key or base URL first.</string>
     <string name="provider_test_sample">Dentist appointment tomorrow at 10:30 at Main Street Clinic</string>
     <string name="settings_sound">Sound effects</string>
     <string name="source_calendar">Calendar</string>
