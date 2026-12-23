@@ -106,6 +106,8 @@ dependencies {
     compileOnly("de.robv.android.xposed:api:82")
 
     testImplementation(libs.junit)
+    // android.jar only has stubs for org.json; unit tests need the real classes.
+    testImplementation("org.json:json:20261213")
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(platform(libs.androidx.compose.bom))
