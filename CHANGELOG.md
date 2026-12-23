@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-23 — Android: homescreen widget
+
+- 4×2 widget with the next three events, reminders and open tasks, following the system light/dark mode and the app language.
+- Plus button opens the existing quick input; tapping the widget opens the app.
+
 ## 2026-11-23 — Website: simulator matches Android 2.1
 
 - Phone simulator rebuilt after the Android 2.1 app: serif titles, date line, context note with ink rule, compact "Today, understood." list, planner timeline, floating bottom bar with the central Understand button, Context flow tab.

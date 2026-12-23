@@ -78,6 +78,12 @@ Reminders survive reboots (`BootReceiver`); the cross-platform desktop app from 
 
 ---
 
+## Homescreen Widget
+
+`DayflowWidgetProvider` shows the next three events (Dayflow, device calendar, routines), reminders and open tasks from the coming 7 days, selected by `WidgetItems`. The plus button opens the quick input. It redraws on data changes and every 30 minutes. Not yet verified on a device or emulator.
+
+---
+
 ## Build & Run
 
 ### Prerequisites
