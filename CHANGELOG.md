@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-23 — Android: quick-settings capture tile
+
+- New tile "Dayflow capture" (EN/DE/ES) opens the input sheet with the keyboard up; voice recording is one more tap.
+- Recording now stops (and is discarded) when you switch from the Voice tab to another tab.
+- The input sheet stays open across rotation.
+
 ## 2026-11-23 — Website: simulator matches Android 2.1
 
 - Phone simulator rebuilt after the Android 2.1 app: serif titles, date line, context note with ink rule, compact "Today, understood." list, planner timeline, floating bottom bar with the central Understand button, Context flow tab.
