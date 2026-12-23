@@ -473,4 +473,5 @@
     <string name="onb_perm_overlay_why">Floating bubble and quick overlays</string>
     <string name="onb_perm_alarm">Exact alarms</string>
     <string name="onb_perm_alarm_why">Reminders on the minute</string>
+    <string name="widget_quick_add">Add to Dayflow</string>
 </resources>

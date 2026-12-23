@@ -473,4 +473,5 @@
     <string name="onb_perm_overlay_why">Burbuja flotante y superposiciones rápidas</string>
     <string name="onb_perm_alarm">Alarmas exactas</string>
     <string name="onb_perm_alarm_why">Recordatorios al minuto</string>
+    <string name="widget_quick_add">Añadir a Dayflow</string>
 </resources>

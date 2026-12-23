@@ -473,4 +473,5 @@
     <string name="onb_perm_overlay_why">Schwebende Blase und Schnell-Overlays</string>
     <string name="onb_perm_alarm">Exakte Wecker</string>
     <string name="onb_perm_alarm_why">Erinnerungen auf die Minute</string>
+    <string name="widget_quick_add">Zu Dayflow hinzufügen</string>
 </resources>

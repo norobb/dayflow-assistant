@@ -13,4 +13,9 @@
     <color name="dayflow_accent_green">#2E5C38</color>
     <color name="dayflow_accent_amber">#8C5E28</color>
     <color name="launcher_background">#F5EFE6</color>
+    <!-- Homescreen widget; dark variants in values-night -->
+    <color name="widget_bg">#FAF6F0</color>
+    <color name="widget_text">#1E1B19</color>
+    <color name="widget_muted">#6B635B</color>
+    <color name="widget_primary">#641C24</color>
 </resources>
