@@ -13,6 +13,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -43,12 +44,15 @@ fun DayflowApp(
     app: DayflowApplication,
     navController: NavHostController = rememberNavController(),
     reviewText: String? = null,
-    onReviewConsumed: () -> Unit = {}
+    onReviewConsumed: () -> Unit = {},
+    quickAdd: Boolean = false,
+    onQuickAddConsumed: () -> Unit = {}
 ) {
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route ?: Screen.Today.route
 
-    var showInputSheet by remember { mutableStateOf(false) }
+    var showInputSheet by rememberSaveable { mutableStateOf(false) }
+    var quickCapture by rememberSaveable { mutableStateOf(false) }
 
     val settingsViewModel: SettingsViewModel = viewModel(
         factory = SettingsViewModel.Factory(
@@ -95,6 +99,17 @@ fun DayflowApp(
         }
     }
 
+    // Quick-settings tile. Ignored while the tutorial is still open.
+    LaunchedEffect(quickAdd) {
+        if (quickAdd) {
+            if (tutorialDone) {
+                quickCapture = true
+                showInputSheet = true
+            }
+            onQuickAddConsumed()
+        }
+    }
+
     val showBottomBar = currentRoute != Screen.Settings.route && currentRoute != Screen.Tutorial.route
 
     val scope = rememberCoroutineScope()
@@ -117,7 +132,10 @@ fun DayflowApp(
                                 restoreState = true
                             }
                         },
-                        onOpenInput = { showInputSheet = true }
+                        onOpenInput = {
+                            quickCapture = false
+                            showInputSheet = true
+                        }
                     )
                 }
             }
@@ -216,7 +234,8 @@ fun DayflowApp(
                             }
                             todayViewModel.startAnalysis(type, text, mediaBytes, mimeType)
                         },
-                        isAnalyzing = false
+                        isAnalyzing = false,
+                        quickCapture = quickCapture
                     )
                 }
             }

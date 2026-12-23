@@ -170,6 +170,18 @@
         android:name=".integrations.overlay.ScreenIntelligenceBubbleService"
         android:exported="false" />
 
+    <!-- Quick-settings tile: opens the input sheet -->
+    <service
+        android:name=".integrations.tile.CaptureTileService"
+        android:icon="@drawable/dayflow_symbol_mono"
+        android:label="@string/tile_capture_label"
+        android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
+        android:exported="true">
+        <intent-filter>
+            <action android:name="android.service.quicksettings.action.QS_TILE" />
+        </intent-filter>
+    </service>
+
     <!-- Accessibility / Screen Intelligence service -->
     <service
         android:name=".integrations.accessibility.DayflowAccessibilityService"

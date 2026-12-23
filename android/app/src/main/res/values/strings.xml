@@ -78,6 +78,8 @@
     <string name="input_voice_record">Hold or Tap to Record</string>
     <string name="input_voice_recording">Recording voice note…</string>
     <string name="input_voice_stop">Stop recording and analyze</string>
+    <string name="input_quick_record">Record voice</string>
+    <string name="tile_capture_label">Dayflow capture</string>
 
     <!-- Verification Card / Human in the Loop -->
     <string name="verification_title">Dayflow understood</string>

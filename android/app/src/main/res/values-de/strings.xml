@@ -78,6 +78,8 @@
     <string name="input_voice_record">Tippen zum Aufnehmen</string>
     <string name="input_voice_recording">Nehme Sprachnotiz auf…</string>
     <string name="input_voice_stop">Aufnahme beenden und analysieren</string>
+    <string name="input_quick_record">Sprache aufnehmen</string>
+    <string name="tile_capture_label">Dayflow erfassen</string>
 
     <!-- Verification Card / Human in the Loop -->
     <string name="verification_title">Dayflow hat verstanden</string>
