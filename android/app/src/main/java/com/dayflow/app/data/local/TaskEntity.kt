@@ -13,7 +13,11 @@ data class TaskEntity(
     val dueDate: String?,
     val sourceType: String,
     val createdAt: Long,
-    val dueMillis: Long? = null
+    val dueMillis: Long? = null,
+    val completedAt: Long? = null,
+    val postponedAt: Long? = null,
+    val postponeCount: Int = 0,
+    val archived: Boolean = false
 ) {
     fun toDomain() = DayflowTask(
         id = id,
@@ -22,7 +26,11 @@ data class TaskEntity(
         dueDate = dueDate,
         sourceType = SourceType.fromIdentifier(sourceType),
         createdAt = createdAt,
-        dueMillis = dueMillis
+        dueMillis = dueMillis,
+        completedAt = completedAt,
+        postponedAt = postponedAt,
+        postponeCount = postponeCount,
+        archived = archived
     )
 
     companion object {
@@ -33,7 +41,11 @@ data class TaskEntity(
             dueDate = task.dueDate,
             sourceType = task.sourceType.identifier,
             createdAt = task.createdAt,
-            dueMillis = task.dueMillis
+            dueMillis = task.dueMillis,
+            completedAt = task.completedAt,
+            postponedAt = task.postponedAt,
+            postponeCount = task.postponeCount,
+            archived = task.archived
         )
     }
 }

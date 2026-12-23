@@ -15,7 +15,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         ContextEntryEntity::class,
         ActivityEntity::class
     ],
-    version = 2,
+    version = 3,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -47,13 +47,24 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        /** Weekly review: when things were finished or moved; cleanup archives instead of deleting. */
+        val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE tasks ADD COLUMN completedAt INTEGER")
+                db.execSQL("ALTER TABLE tasks ADD COLUMN postponedAt INTEGER")
+                db.execSQL("ALTER TABLE tasks ADD COLUMN postponeCount INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE tasks ADD COLUMN archived INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE reminders ADD COLUMN completedAt INTEGER")
+            }
+        }
+
         fun getInstance(context: Context): AppDatabase {
             return INSTANCE ?: synchronized(this) {
                 val instance = Room.databaseBuilder(
                     context.applicationContext,
                     AppDatabase::class.java,
                     "dayflow_database"
-                ).addMigrations(MIGRATION_1_2).fallbackToDestructiveMigration().build()
+                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3).fallbackToDestructiveMigration().build()
                 INSTANCE = instance
                 instance
             }

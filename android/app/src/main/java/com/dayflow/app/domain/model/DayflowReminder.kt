@@ -7,5 +7,6 @@ data class DayflowReminder(
     val scheduledTimeMillis: Long = System.currentTimeMillis() + 3600000L,
     val sourceType: SourceType = SourceType.DEFAULT,
     val dismissed: Boolean = false,
-    val createdAt: Long = System.currentTimeMillis()
+    val createdAt: Long = System.currentTimeMillis(),
+    val completedAt: Long? = null
 )

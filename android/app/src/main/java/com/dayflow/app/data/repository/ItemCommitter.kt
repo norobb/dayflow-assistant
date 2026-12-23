@@ -95,7 +95,7 @@ class ItemCommitter(
         event.startMillis?.let { start ->
             repository.observeReminders().first()
                 .filter { it.title == event.title && it.scheduledTimeMillis in (start - 24 * 3_600_000L)..start }
-                .forEach { notifications.cancelReminder(it.id); repository.dismissReminder(it.id) }
+                .forEach { notifications.cancelReminder(it.id); repository.deleteReminder(it.id) }
         }
         event.calendarEventId?.let { if (calendar.deleteEvent(it)) personal.log(PersonalRepository.LOG_CALENDAR, "Calendar ✕ ${event.title}") }
     }

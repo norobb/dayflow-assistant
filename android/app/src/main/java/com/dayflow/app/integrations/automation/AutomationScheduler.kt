@@ -57,7 +57,10 @@ object AutomationScheduler {
     suspend fun runDaily(app: DayflowApplication) {
         val prefs = app.preferencesRepository
         if (prefs.boolPref(PrefKeys.AUTO_CLEANUP, false).first()) {
-            val removed = app.database.taskDao().deleteCompletedBefore(System.currentTimeMillis() - 24 * 3_600_000L)
+            val now = System.currentTimeMillis()
+            val removed = app.database.taskDao().archiveCompletedBefore(now - 24 * 3_600_000L)
+            // Kept long enough for the weekly review to cover last week and this one.
+            app.database.taskDao().deleteArchivedBefore(now - 15 * 24 * 3_600_000L)
             if (removed > 0) app.personalRepository.log(PersonalRepository.LOG_AUTOMATION, "Cleanup: $removed completed task(s) removed")
         }
         if (prefs.boolPref(PrefKeys.AUTO_BRIEFING, false).first()) {
