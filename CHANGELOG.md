@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-24 — Android: export and import
+
+- Settings → Your data: export events, tasks, reminders and personal context as JSON (complete backup) or ICS (for calendar apps).
+- Import either format. Importing only adds entries; it never overwrites, deletes, or writes to the system calendar.
+
 ## 2026-11-23 — Website: simulator matches Android 2.1
 
 - Phone simulator rebuilt after the Android 2.1 app: serif titles, date line, context note with ink rule, compact "Today, understood." list, planner timeline, floating bottom bar with the central Understand button, Context flow tab.
