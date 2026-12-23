@@ -473,4 +473,20 @@
     <string name="onb_perm_overlay_why">Burbuja flotante y superposiciones rápidas</string>
     <string name="onb_perm_alarm">Alarmas exactas</string>
     <string name="onb_perm_alarm_why">Recordatorios al minuto</string>
+    <string name="data_title">Tus datos</string>
+    <string name="data_desc">Guarda eventos, tareas, recordatorios y contexto personal en un archivo, o vuelve a añadirlos desde él. No incluye ajustes ni claves de API, y el archivo no está cifrado.</string>
+    <string name="data_export_json">Exportar como JSON (copia completa)</string>
+    <string name="data_export_ics">Exportar como ICS (para apps de calendario)</string>
+    <string name="data_ics_note">Algunas apps de calendario ignoran las tareas y los recordatorios de los archivos ICS.</string>
+    <string name="data_import">Importar archivo</string>
+    <string name="data_import_note">La importación solo añade entradas; no sobrescribe ni borra nada.</string>
+    <string name="data_exported">Archivo guardado.</string>
+    <string name="data_exported_skipped">Archivo guardado. Se omitieron %1$d citas sin fecha.</string>
+    <string name="data_imported">Importado: %1$d nuevas, %2$d ya existentes, %3$d omitidas.</string>
+    <string name="data_recurring">%1$d entradas periódicas: solo se importó la primera fecha.</string>
+    <string name="data_error_io">No se pudo leer o escribir el archivo.</string>
+    <string name="data_error_unreadable">No es una copia de Dayflow ni un archivo de calendario legible.</string>
+    <string name="data_error_newer">Esta copia se creó con una versión más reciente de Dayflow.</string>
+    <string name="data_error_too_large">El archivo es demasiado grande (límite: 5 MB o 5000 entradas).</string>
+    <string name="data_error_reminders">No se ha importado: el archivo tiene más de 400 recordatorios futuros.</string>
 </resources>

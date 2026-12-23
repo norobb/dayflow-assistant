@@ -11,6 +11,10 @@ interface ReminderDao {
     @Query("SELECT * FROM reminders WHERE dismissed = 0 ORDER BY scheduledTimeMillis ASC")
     fun getActiveReminders(): Flow<List<ReminderEntity>>
 
+    /** Including dismissed ones, for the export. */
+    @Query("SELECT * FROM reminders")
+    suspend fun getAll(): List<ReminderEntity>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertReminder(reminder: ReminderEntity)
 
