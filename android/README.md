@@ -38,6 +38,7 @@ android/app/src/main/java/com/dayflow/app/
 ├── integrations/
 │   ├── calendar/               # CalendarContract API & Intent event insertion
 │   ├── notification/           # NotificationManager channels & AlarmManager exact reminders
+│   ├── tile/                   # Quick-settings tile (opens the input sheet)
 │   ├── voice/                  # MediaRecorder real microphone recording & amplitude tracking
 │   └── document/               # ContentResolver SAF document parsing
 │
@@ -79,6 +80,8 @@ Every feature announced on the Dayflow website is implemented and was tested on 
 | Languages | English, German, Spanish; applied app-wide via the per-app locale (Android 13+) |
 
 Reminders survive reboots (`BootReceiver`); the cross-platform desktop app from the website roadmap is out of scope for Android.
+
+**Quick-settings tile** (not yet tested on a device): add "Dayflow capture" in the quick-settings edit mode. It opens the input sheet on the text tab with the keyboard up, plus a **Record voice** button. The microphone never starts from the tile tap alone, and a locked device is unlocked first.
 
 ---
 

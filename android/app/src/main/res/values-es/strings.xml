@@ -78,6 +78,8 @@
     <string name="input_voice_record">Toca para grabar</string>
     <string name="input_voice_recording">Grabando nota de voz…</string>
     <string name="input_voice_stop">Detener grabación y analizar</string>
+    <string name="input_quick_record">Grabar voz</string>
+    <string name="tile_capture_label">Capturar en Dayflow</string>
 
     <!-- Verification Card / Human in the Loop -->
     <string name="verification_title">Dayflow ha entendido</string>

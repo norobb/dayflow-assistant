@@ -20,6 +20,11 @@
 
 - 4×2 widget with the next three events, reminders and open tasks, following the system light/dark mode and the app language.
 - Plus button opens the existing quick input; tapping the widget opens the app.
+## 2026-12-23 — Android: quick-settings capture tile
+
+- New tile "Dayflow capture" (EN/DE/ES) opens the input sheet with the keyboard up; voice recording is one more tap.
+- Recording now stops (and is discarded) when you switch from the Voice tab to another tab.
+- The input sheet stays open across rotation.
 
 ## 2026-11-23 — Website: simulator matches Android 2.1
 

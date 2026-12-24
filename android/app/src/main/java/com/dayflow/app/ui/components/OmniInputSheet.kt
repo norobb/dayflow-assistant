@@ -39,6 +39,12 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalWindowInfo
+import kotlinx.coroutines.flow.first
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -71,7 +77,8 @@ import java.io.File
 fun OmniInputSheet(
     onDismiss: () -> Unit,
     onAnalyze: (SourceType, String?, ByteArray?, String?) -> Unit,
-    isAnalyzing: Boolean = false
+    isAnalyzing: Boolean = false,
+    quickCapture: Boolean = false
 ) {
     val context = LocalContext.current
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -113,6 +120,7 @@ fun OmniInputSheet(
             inputText = ""
         }
     }
+    val textFocus = remember { FocusRequester() }
     val microphonePermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
     ) { granted ->
@@ -121,6 +129,24 @@ fun OmniInputSheet(
             if (!isVoiceRecording) mediaReadError = context.getString(R.string.input_voice_start_error)
         } else {
             mediaReadError = context.getString(R.string.input_mic_permission_denied)
+        }
+    }
+
+    fun startVoice() {
+        mediaReadError = null
+        if (PermissionUtils.hasMicrophonePermission(context)) {
+            isVoiceRecording = voiceRecorder.startRecording()
+            if (!isVoiceRecording) mediaReadError = context.getString(R.string.input_voice_start_error)
+        } else {
+            microphonePermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+        }
+    }
+
+    // Never keep recording behind another tab.
+    LaunchedEffect(selectedTab) {
+        if (selectedTab != SourceType.VOICE && voiceRecorder.isRecording.value) {
+            voiceRecorder.cancelRecording()
+            isVoiceRecording = false
         }
     }
 
@@ -305,13 +331,7 @@ fun OmniInputSheet(
                                     .background(if (isVoiceRecording) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary)
                                     .clickable(enabled = !isReadingMedia) {
                                         if (!isVoiceRecording) {
-                                            mediaReadError = null
-                                            if (PermissionUtils.hasMicrophonePermission(context)) {
-                                                isVoiceRecording = voiceRecorder.startRecording()
-                                                if (!isVoiceRecording) mediaReadError = context.getString(R.string.input_voice_start_error)
-                                            } else {
-                                                microphonePermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
-                                            }
+                                            startVoice()
                                         } else {
                                             val audioPath = voiceRecorder.stopRecording()
                                             isVoiceRecording = false
@@ -358,6 +378,14 @@ fun OmniInputSheet(
                     }
                 }
                 else -> {
+                    if (quickCapture) {
+                        // The sheet is its own window: focusing before it has window focus shows no keyboard.
+                        val windowInfo = LocalWindowInfo.current
+                        LaunchedEffect(Unit) {
+                            snapshotFlow { windowInfo.isWindowFocused }.first { it }
+                            textFocus.requestFocus()
+                        }
+                    }
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -382,7 +410,7 @@ fun OmniInputSheet(
                                 color = MaterialTheme.colorScheme.onSurface,
                                 lineHeight = 18.sp
                             ),
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier.fillMaxWidth().focusRequester(textFocus)
                         )
                     }
                 }
@@ -425,6 +453,18 @@ fun OmniInputSheet(
                                 onAnalyze(type, input, mediaBytes, mimeType)
                             }
                         }
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+
+            if (quickCapture && selectedTab == SourceType.CUSTOM) {
+                DayflowSecondaryButton(
+                    text = stringResource(R.string.input_quick_record),
+                    icon = Icons.Outlined.Mic,
+                    onClick = {
+                        selectedTab = SourceType.VOICE
+                        startVoice()
                     },
                     modifier = Modifier.fillMaxWidth()
                 )
