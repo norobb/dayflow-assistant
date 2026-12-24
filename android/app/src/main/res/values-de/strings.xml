@@ -485,4 +485,20 @@
     <string name="review_next_week">Nächste Woche</string>
     <string name="review_hint_split">„%1$s“ wurde %2$d-mal verschoben. Aufteilen oder streichen.</string>
     <string name="review_hint_busy">%1$s ist schon voll (%2$d Einträge). Lieber nichts dazulegen.</string>
+    <string name="data_title">Deine Daten</string>
+    <string name="data_desc">Termine, Aufgaben, Erinnerungen und persönlichen Kontext in einer Datei sichern oder daraus wieder hinzufügen. Einstellungen und API-Schlüssel sind nicht enthalten, und die Datei ist nicht verschlüsselt.</string>
+    <string name="data_export_json">Als JSON exportieren (vollständige Sicherung)</string>
+    <string name="data_export_ics">Als ICS exportieren (für Kalender-Apps)</string>
+    <string name="data_ics_note">Manche Kalender-Apps ignorieren Aufgaben und Erinnerungen in ICS-Dateien.</string>
+    <string name="data_import">Datei importieren</string>
+    <string name="data_import_note">Beim Import kommen nur Einträge hinzu; nichts wird überschrieben oder gelöscht.</string>
+    <string name="data_exported">Datei gespeichert.</string>
+    <string name="data_exported_skipped">Datei gespeichert. %1$d Termine ohne Datum wurden ausgelassen.</string>
+    <string name="data_imported">Importiert: %1$d neu, %2$d schon vorhanden, %3$d übersprungen.</string>
+    <string name="data_recurring">%1$d Serieneinträge: nur der erste Termin wurde importiert.</string>
+    <string name="data_error_io">Die Datei konnte nicht gelesen oder geschrieben werden.</string>
+    <string name="data_error_unreadable">Das ist keine lesbare Dayflow-Sicherung oder Kalenderdatei.</string>
+    <string name="data_error_newer">Diese Sicherung stammt von einer neueren Dayflow-Version.</string>
+    <string name="data_error_too_large">Die Datei ist zu groß (Grenze: 5 MB oder 5000 Einträge).</string>
+    <string name="data_error_reminders">Nicht importiert: Die Datei enthält mehr als 400 anstehende Erinnerungen.</string>
 </resources>

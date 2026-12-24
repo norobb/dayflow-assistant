@@ -12,6 +12,10 @@
 - Works with LM Studio (retry without `response_format`), text-only models (retry without the image) and reasoning models (`<think>` blocks removed).
 - Connection test says when the provider is not configured instead of "Works".
 - PDFs and audio are no longer handed to the OpenAI-compatible provider; only their recognized text is sent.
+## 2026-12-24 — Android: export and import
+
+- Settings → Your data: export events, tasks, reminders and personal context as JSON (complete backup) or ICS (for calendar apps).
+- Import either format. Importing only adds entries; it never overwrites, deletes, or writes to the system calendar.
 
 ## 2026-11-23 — Website: simulator matches Android 2.1
 

@@ -614,6 +614,9 @@ fun SettingsScreen(
                 }
             }
 
+            item { SectionHeader(stringResource(R.string.data_title)) }
+            item { DataSection() }
+
             item { ActivityLogSection() }
 
             // About Brand Footer

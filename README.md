@@ -28,6 +28,7 @@ Dayflow turns scattered information (chat messages, screenshots, PDFs and voice 
 | **Structured extraction** | Events, tasks, time-anchored reminders and proactive insights |
 | **Screen Intelligence** (Android) | On-device screen context via an accessibility service, with a safety gate for every action |
 | **Share Sheet** (Android) | Send content from any app straight to Dayflow |
+| **Export & import** (Android) | Back up your data as JSON or ICS from Settings and add it back without overwriting anything |
 | **Live sync** (Web) | Dashboard, phone simulator and summary grid update together |
 | **Offline fallback** | Deterministic local analysis when no AI key is configured |
 | **Localization** | English, German and Spanish |
