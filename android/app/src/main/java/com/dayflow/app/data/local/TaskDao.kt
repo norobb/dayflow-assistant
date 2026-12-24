@@ -8,8 +8,11 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface TaskDao {
-    @Query("SELECT * FROM tasks ORDER BY completed ASC, createdAt DESC")
+    @Query("SELECT * FROM tasks WHERE archived = 0 ORDER BY completed ASC, createdAt DESC")
     fun getAllTasks(): Flow<List<TaskEntity>>
+
+    @Query("SELECT * FROM tasks ORDER BY createdAt DESC")
+    fun getAllIncludingArchived(): Flow<List<TaskEntity>>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertTask(task: TaskEntity)
@@ -17,14 +20,21 @@ interface TaskDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAll(tasks: List<TaskEntity>)
 
-    @Query("UPDATE tasks SET completed = NOT completed WHERE id = :taskId")
-    suspend fun toggleTask(taskId: String)
+    // The right-hand sides read the old row, so CASE sees the state before the flip.
+    @Query("UPDATE tasks SET completed = NOT completed, completedAt = CASE WHEN completed = 0 THEN :now ELSE NULL END WHERE id = :taskId")
+    suspend fun toggleTask(taskId: String, now: Long)
+
+    @Query("UPDATE tasks SET dueMillis = :dueMillis, dueDate = :dueDate, postponedAt = :now, postponeCount = postponeCount + 1 WHERE id = :taskId AND completed = 0")
+    suspend fun postponeTask(taskId: String, dueMillis: Long, dueDate: String, now: Long)
 
     @Query("DELETE FROM tasks WHERE id = :taskId")
     suspend fun deleteTask(taskId: String)
 
-    @Query("DELETE FROM tasks WHERE completed = 1 AND createdAt < :before")
-    suspend fun deleteCompletedBefore(before: Long): Int
+    @Query("UPDATE tasks SET archived = 1 WHERE completed = 1 AND archived = 0 AND COALESCE(completedAt, createdAt) < :before")
+    suspend fun archiveCompletedBefore(before: Long): Int
+
+    @Query("DELETE FROM tasks WHERE archived = 1 AND COALESCE(completedAt, createdAt) < :before")
+    suspend fun deleteArchivedBefore(before: Long)
 
     @Query("DELETE FROM tasks")
     suspend fun clearAll()

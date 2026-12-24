@@ -7,5 +7,11 @@ data class DayflowTask(
     val dueDate: String? = null,
     val sourceType: SourceType = SourceType.DEFAULT,
     val createdAt: Long = System.currentTimeMillis(),
-    val dueMillis: Long? = null
+    val dueMillis: Long? = null,
+    val completedAt: Long? = null,
+    /** Last time the due date was deliberately moved later. */
+    val postponedAt: Long? = null,
+    val postponeCount: Int = 0,
+    /** Cleaned up: hidden from task lists, still counted by the weekly review. */
+    val archived: Boolean = false
 )

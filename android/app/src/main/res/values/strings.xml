@@ -473,4 +473,15 @@
     <string name="onb_perm_overlay_why">Floating bubble and quick overlays</string>
     <string name="onb_perm_alarm">Exact alarms</string>
     <string name="onb_perm_alarm_why">Reminders on the minute</string>
+    <string name="review_title">Weekly review</string>
+    <string name="review_counts">Done: %1$d · Moved: %2$d · Open: %3$d</string>
+    <string name="review_empty">Nothing to review for this week yet.</string>
+    <string name="review_done">Done</string>
+    <string name="review_past_events">Past appointments: %1$d</string>
+    <string name="review_postponed">Moved</string>
+    <string name="review_open">Open</string>
+    <string name="review_move_to">Move to %1$s</string>
+    <string name="review_next_week">Next week</string>
+    <string name="review_hint_split">“%1$s” has been moved %2$d times. Split it up or drop it.</string>
+    <string name="review_hint_busy">%1$s is already full (%2$d entries). Best not to add more.</string>
 </resources>

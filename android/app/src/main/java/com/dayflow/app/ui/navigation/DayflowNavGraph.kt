@@ -95,7 +95,8 @@ fun DayflowApp(
         }
     }
 
-    val showBottomBar = currentRoute != Screen.Settings.route && currentRoute != Screen.Tutorial.route
+    val showBottomBar = currentRoute != Screen.Settings.route && currentRoute != Screen.Tutorial.route &&
+        currentRoute != Screen.Review.route
 
     val scope = rememberCoroutineScope()
 
@@ -154,6 +155,7 @@ fun DayflowApp(
                         TodayScreen(
                             viewModel = todayViewModel,
                             onSettingsClick = { navController.navigate(Screen.Settings.route) },
+                            onReviewClick = { navController.navigate(Screen.Review.route) },
                             onViewTasks = {
                                 navController.navigate(Screen.Tasks.route) {
                                     popUpTo(Screen.Today.route) { saveState = true }
@@ -195,6 +197,13 @@ fun DayflowApp(
                                 navController.navigate(Screen.Today.route) { popUpTo(Screen.Today.route) }
                                 todayViewModel.startAnalysis(SourceType.MESSAGE, text)
                             }
+                        )
+                    }
+
+                    composable(Screen.Review.route) {
+                        com.dayflow.app.ui.review.WeeklyReviewScreen(
+                            viewModel = viewModel(factory = com.dayflow.app.ui.review.WeeklyReviewViewModel.Factory(app)),
+                            onBack = { navController.popBackStack() }
                         )
                     }
 

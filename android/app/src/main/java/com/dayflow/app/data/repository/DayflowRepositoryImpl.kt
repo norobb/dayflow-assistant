@@ -44,6 +44,18 @@ class DayflowRepositoryImpl(
         }
     }
 
+    override fun observeTaskHistory(): Flow<List<DayflowTask>> {
+        return database.taskDao().getAllIncludingArchived().map { entities ->
+            entities.map { it.toDomain() }
+        }
+    }
+
+    override fun observeReminderHistory(): Flow<List<DayflowReminder>> {
+        return database.reminderDao().getAllIncludingDismissed().map { entities ->
+            entities.map { it.toDomain() }
+        }
+    }
+
     override fun observeInsight(): Flow<DayflowInsight> {
         return currentInsight.asStateFlow()
     }
@@ -61,11 +73,15 @@ class DayflowRepositoryImpl(
     }
 
     override suspend fun toggleTask(taskId: String) {
-        database.taskDao().toggleTask(taskId)
+        database.taskDao().toggleTask(taskId, System.currentTimeMillis())
     }
 
     override suspend fun deleteTask(taskId: String) {
         database.taskDao().deleteTask(taskId)
+    }
+
+    override suspend fun postponeTask(taskId: String, dueMillis: Long, dueDate: String) {
+        database.taskDao().postponeTask(taskId, dueMillis, dueDate, System.currentTimeMillis())
     }
 
     override suspend fun insertReminder(reminder: DayflowReminder) {
@@ -73,7 +89,7 @@ class DayflowRepositoryImpl(
     }
 
     override suspend fun dismissReminder(reminderId: String) {
-        database.reminderDao().dismissReminder(reminderId)
+        database.reminderDao().dismissReminder(reminderId, System.currentTimeMillis())
     }
 
     override suspend fun deleteReminder(reminderId: String) {

@@ -13,7 +13,8 @@ data class ReminderEntity(
     val scheduledTimeMillis: Long,
     val sourceType: String,
     val dismissed: Boolean,
-    val createdAt: Long
+    val createdAt: Long,
+    val completedAt: Long? = null
 ) {
     fun toDomain() = DayflowReminder(
         id = id,
@@ -22,7 +23,8 @@ data class ReminderEntity(
         scheduledTimeMillis = scheduledTimeMillis,
         sourceType = SourceType.fromIdentifier(sourceType),
         dismissed = dismissed,
-        createdAt = createdAt
+        createdAt = createdAt,
+        completedAt = completedAt
     )
 
     companion object {
@@ -33,7 +35,8 @@ data class ReminderEntity(
             scheduledTimeMillis = reminder.scheduledTimeMillis,
             sourceType = reminder.sourceType.identifier,
             dismissed = reminder.dismissed,
-            createdAt = reminder.createdAt
+            createdAt = reminder.createdAt,
+            completedAt = reminder.completedAt
         )
     }
 }

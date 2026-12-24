@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-23 — Android: weekly review
+
+- New screen (calendar icon on Today): done, moved and open for the week (Monday–Sunday; on Mondays the week just ended), with one-tap moving of open tasks to a free weekday of next week and up to two hints. Rule-based, on device.
+- Database v3: completion and postponing are recorded. Items finished before the update do not count. Do not downgrade after installing: an older app wipes the database.
+- "Clean up completed tasks" now archives (hidden from lists) and deletes after 15 days.
+- Deleting an event now deletes its automatic reminder instead of marking it done.
+
 ## 2026-11-23 — Website: simulator matches Android 2.1
 
 - Phone simulator rebuilt after the Android 2.1 app: serif titles, date line, context note with ink rule, compact "Today, understood." list, planner timeline, floating bottom bar with the central Understand button, Context flow tab.

@@ -473,4 +473,15 @@
     <string name="onb_perm_overlay_why">Burbuja flotante y superposiciones rápidas</string>
     <string name="onb_perm_alarm">Alarmas exactas</string>
     <string name="onb_perm_alarm_why">Recordatorios al minuto</string>
+    <string name="review_title">Resumen semanal</string>
+    <string name="review_counts">Hechas: %1$d · Movidas: %2$d · Pendientes: %3$d</string>
+    <string name="review_empty">Todavía no hay nada que repasar esta semana.</string>
+    <string name="review_done">Hecho</string>
+    <string name="review_past_events">Citas pasadas: %1$d</string>
+    <string name="review_postponed">Movidas</string>
+    <string name="review_open">Pendiente</string>
+    <string name="review_move_to">Mover al %1$s</string>
+    <string name="review_next_week">Próxima semana</string>
+    <string name="review_hint_split">«%1$s» se ha movido %2$d veces. Divídela o descártala.</string>
+    <string name="review_hint_busy">El %1$s ya está lleno (%2$d entradas). Mejor no añadir más.</string>
 </resources>
