@@ -369,6 +369,7 @@
     <string name="provider_test">Testen</string>
     <string name="provider_testing">Teste …</string>
     <string name="provider_test_ok">Funktioniert:</string>
+    <string name="provider_test_not_configured">Noch nicht konfiguriert: Trage zuerst den API-Schlüssel oder die Basis-URL ein.</string>
     <string name="provider_test_sample">Zahnarzttermin morgen um 10:30 in der Praxis Hauptstraße</string>
     <string name="settings_sound">Soundeffekte</string>
     <string name="source_calendar">Kalender</string>

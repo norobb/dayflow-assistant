@@ -106,6 +106,7 @@ dependencies {
     compileOnly("de.robv.android.xposed:api:82")
 
     testImplementation(libs.junit)
+    testImplementation(libs.org.json) // android.jar only ships stubs
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(platform(libs.androidx.compose.bom))

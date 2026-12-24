@@ -106,7 +106,11 @@ object CloudPrompt {
         )
     }
 
-    internal fun extractJson(raw: String): String {
+    /** Reasoning models prefix their answer with a <think> block that may itself contain braces. */
+    internal fun stripThinking(raw: String) = raw.replace(Regex("(?s)<think>.*?</think>"), "").trim()
+
+    internal fun extractJson(response: String): String {
+        val raw = stripThinking(response)
         val start = raw.indexOf('{'); val end = raw.lastIndexOf('}')
         require(start >= 0 && end > start) { "No JSON object in model response" }
         return raw.substring(start, end + 1)

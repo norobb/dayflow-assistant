@@ -6,6 +6,12 @@
 - Database v3: completion and postponing are recorded. Items finished before the update do not count. Do not downgrade after installing: an older app wipes the database.
 - "Clean up completed tasks" now archives (hidden from lists) and deletes after 15 days.
 - Deleting an event now deletes its automatic reminder instead of marking it done.
+## Unreleased — Android: local models
+
+- OpenAI-compatible provider: a server address without a path gets `/v1`; a pasted `/chat/completions` is removed; a missing `http://` or `https://` is reported.
+- Works with LM Studio (retry without `response_format`), text-only models (retry without the image) and reasoning models (`<think>` blocks removed).
+- Connection test says when the provider is not configured instead of "Works".
+- PDFs and audio are no longer handed to the OpenAI-compatible provider; only their recognized text is sent.
 
 ## 2026-11-23 — Website: simulator matches Android 2.1
 
