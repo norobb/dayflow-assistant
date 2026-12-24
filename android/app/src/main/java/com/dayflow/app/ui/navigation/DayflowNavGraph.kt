@@ -43,7 +43,9 @@ fun DayflowApp(
     app: DayflowApplication,
     navController: NavHostController = rememberNavController(),
     reviewText: String? = null,
-    onReviewConsumed: () -> Unit = {}
+    onReviewConsumed: () -> Unit = {},
+    quickAdd: Boolean = false,
+    onQuickAddConsumed: () -> Unit = {}
 ) {
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route ?: Screen.Today.route
@@ -92,6 +94,14 @@ fun DayflowApp(
         if (!reviewText.isNullOrBlank()) {
             todayViewModel.startAnalysis(SourceType.MESSAGE, reviewText)
             onReviewConsumed()
+        }
+    }
+
+    // Widget plus button. Ignored while the tutorial is still open.
+    LaunchedEffect(quickAdd) {
+        if (quickAdd) {
+            if (tutorialDone) showInputSheet = true
+            onQuickAddConsumed()
         }
     }
 

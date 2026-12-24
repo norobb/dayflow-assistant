@@ -45,14 +45,25 @@ class MainActivity : ComponentActivity() {
         }
 
         reviewText.value = intent?.getStringExtra(NotificationHelper.EXTRA_REVIEW_TEXT)
+        // Only a fresh start counts: not a rotation, not a relaunch from Recents.
+        if (savedInstanceState == null && intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) {
+            quickAdd.value = intent.action == ACTION_QUICK_ADD
+        }
         setContent {
             DayflowTheme {
-                DayflowApp(app = app, reviewText = reviewText.value, onReviewConsumed = { reviewText.value = null })
+                DayflowApp(
+                    app = app,
+                    reviewText = reviewText.value,
+                    onReviewConsumed = { reviewText.value = null },
+                    quickAdd = quickAdd.value,
+                    onQuickAddConsumed = { quickAdd.value = false }
+                )
             }
         }
     }
 
     private val reviewText = mutableStateOf<String?>(null)
+    private val quickAdd = mutableStateOf(false)
 
     override fun onStart() {
         super.onStart()
@@ -67,5 +78,11 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         intent.getStringExtra(NotificationHelper.EXTRA_REVIEW_TEXT)?.let { reviewText.value = it }
+        if (intent.action == ACTION_QUICK_ADD) quickAdd.value = true
+    }
+
+    companion object {
+        const val ACTION_QUICK_ADD = "com.dayflow.app.QUICK_ADD"
+        const val ACTION_WIDGET_OPEN = "com.dayflow.app.WIDGET_OPEN"
     }
 }

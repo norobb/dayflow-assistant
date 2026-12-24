@@ -16,10 +16,14 @@ import com.dayflow.app.integrations.automation.AutomationScheduler
 import com.dayflow.app.integrations.calendar.CalendarService
 import com.dayflow.app.integrations.media.ContentExtractor
 import com.dayflow.app.integrations.notification.NotificationHelper
+import com.dayflow.app.integrations.widget.DayflowWidgetProvider
+import com.dayflow.app.domain.repository.PrefKeys
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.launch
 
 class DayflowApplication : Application() {
@@ -90,6 +94,17 @@ class DayflowApplication : Application() {
         }
         applicationScope.launch { preferencesRepository.isSoundEnabled().collect { soundAndHaptics.soundEnabled = it } }
         applicationScope.launch { preferencesRepository.isHapticEnabled().collect { soundAndHaptics.hapticEnabled = it } }
+        // Every write path ends in one of these flows, so the widget is redrawn from here only.
+        applicationScope.launch {
+            merge(
+                repository.observeEvents(),
+                repository.observeTasks(),
+                repository.observeReminders(),
+                personalRepository.observeContext(),
+                preferencesRepository.getLanguage(),
+                preferencesRepository.boolPref(PrefKeys.CALENDAR_SYNC, true)
+            ).conflate().collect { runCatching { DayflowWidgetProvider.refresh(this@DayflowApplication) } }
+        }
     }
 
     companion object {

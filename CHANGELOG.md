@@ -16,6 +16,10 @@
 
 - Settings → Your data: export events, tasks, reminders and personal context as JSON (complete backup) or ICS (for calendar apps).
 - Import either format. Importing only adds entries; it never overwrites, deletes, or writes to the system calendar.
+## 2026-12-23 — Android: homescreen widget
+
+- 4×2 widget with the next three events, reminders and open tasks, following the system light/dark mode and the app language.
+- Plus button opens the existing quick input; tapping the widget opens the app.
 
 ## 2026-11-23 — Website: simulator matches Android 2.1
 
