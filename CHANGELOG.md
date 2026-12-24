@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-24 — Android: crash fix when sharing
+
+- Sharing text with an event no longer crashes when the event cannot be added to the system calendar; the message with Retry and Close appears instead.
+
 ## 2026-12-23 — Android: weekly review
 
 - New screen (calendar icon on Today): done, moved and open for the week (Monday–Sunday; on Mondays the week just ended), with one-tap moving of open tasks to a free weekday of next week and up to two hints. Rule-based, on device.
