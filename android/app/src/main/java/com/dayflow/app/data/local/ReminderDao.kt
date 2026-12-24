@@ -34,4 +34,8 @@ interface ReminderDao {
 
     @Query("DELETE FROM reminders")
     suspend fun clearAll()
+
+    /** Everything, for export and import. Not a Flow: it is read inside a transaction. */
+    @Query("SELECT * FROM reminders")
+    suspend fun getAll(): List<ReminderEntity>
 }

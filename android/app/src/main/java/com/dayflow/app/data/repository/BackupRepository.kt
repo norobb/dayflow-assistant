@@ -9,7 +9,6 @@ import com.dayflow.app.data.local.AppDatabase
 import com.dayflow.app.integrations.notification.NotificationHelper
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 
 /**
@@ -25,9 +24,9 @@ class BackupRepository(
 
     suspend fun read(): BackupData = db.withTransaction {
         BackupData(
-            db.eventDao().getAllEvents().first(),
-            db.taskDao().getAllIncludingArchived().first(),
-            db.reminderDao().getAllIncludingDismissed().first(),
+            db.eventDao().getAll(),
+            db.taskDao().getAll(),
+            db.reminderDao().getAll(),
             db.contextDao().getAll()
         )
     }

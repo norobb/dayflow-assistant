@@ -25,4 +25,8 @@ interface EventDao {
 
     @Query("DELETE FROM events")
     suspend fun clearAll()
+
+    /** Everything, for export and import. Not a Flow: it is read inside a transaction. */
+    @Query("SELECT * FROM events")
+    suspend fun getAll(): List<EventEntity>
 }

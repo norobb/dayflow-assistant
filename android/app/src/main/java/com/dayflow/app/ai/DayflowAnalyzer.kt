@@ -101,6 +101,8 @@ class DayflowAnalyzer(
     suspend fun isConfigured(): Boolean {
         val providerId = prefs.getAiProvider().first().lowercase()
         val apiKey = if (providerId == GEMINI) prefs.getGeminiApiKey().first() else prefs.stringPref(PrefKeys.apiKey(providerId)).first()
+        // The on-device provider needs no setup.
+        if (providerId == LOCAL || providerId !in providers) return true
         return cloudReady(providerId, apiKey, prefs.stringPref(PrefKeys.baseUrl(providerId)).first())
     }
 

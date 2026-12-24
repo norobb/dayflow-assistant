@@ -38,4 +38,8 @@ interface TaskDao {
 
     @Query("DELETE FROM tasks")
     suspend fun clearAll()
+
+    /** Everything, for export and import. Not a Flow: it is read inside a transaction. */
+    @Query("SELECT * FROM tasks")
+    suspend fun getAll(): List<TaskEntity>
 }
