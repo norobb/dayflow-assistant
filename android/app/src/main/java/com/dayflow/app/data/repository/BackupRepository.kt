@@ -6,6 +6,7 @@ import com.dayflow.app.core.backup.BackupException
 import com.dayflow.app.core.backup.DataTransfer
 import com.dayflow.app.core.backup.ParsedBackup
 import com.dayflow.app.data.local.AppDatabase
+import com.dayflow.app.data.local.ReminderEntity
 import com.dayflow.app.integrations.notification.NotificationHelper
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -35,9 +36,10 @@ class BackupRepository(
     suspend fun import(parsed: ParsedBackup): ImportReport = withContext(NonCancellable + Dispatchers.IO) {
         val now = System.currentTimeMillis()
         val fresh = db.withTransaction {
-            val new = DataTransfer.newEntries(read(), parsed.data)
+            val stored = read()
+            val new = DataTransfer.newEntries(stored, parsed.data)
             // Android allows 500 pending alarms per app.
-            if (new.reminders.count { !it.dismissed && it.scheduledTimeMillis > now } > MAX_NEW_ALARMS) {
+            if (tooManyAlarms(stored.reminders, new.reminders, now)) {
                 throw BackupException(BackupException.Reason.TOO_MANY_REMINDERS)
             }
             db.eventDao().insertAll(new.events)
@@ -53,7 +55,13 @@ class BackupRepository(
         ImportReport(fresh.size, parsed.data.size - fresh.size, parsed.skipped, parsed.recurring)
     }
 
-    private companion object {
-        const val MAX_NEW_ALARMS = 400
+    internal companion object {
+        private const val MAX_ALARMS = 400
+
+        fun tooManyAlarms(stored: List<ReminderEntity>, new: List<ReminderEntity>, now: Long): Boolean {
+            fun pending(list: List<ReminderEntity>) = list.count { !it.dismissed && it.scheduledTimeMillis > now }
+            val added = pending(new)
+            return added > 0 && pending(stored) + added > MAX_ALARMS
+        }
     }
 }
