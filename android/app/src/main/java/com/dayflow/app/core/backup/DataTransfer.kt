@@ -33,8 +33,9 @@ class BackupException(val reason: Reason) : Exception(reason.name) {
 
 /** Reads and writes Dayflow's export files (JSON backup, iCalendar). Pure JVM code; all input is untrusted. */
 object DataTransfer {
-    const val MAX_BYTES = 5 * 1024 * 1024
-    const val MAX_ENTRIES = 5000
+    // shortcut: fixed caps against hostile files; raise them if a real backup ever exceeds them.
+    const val MAX_BYTES = 10 * 1024 * 1024
+    const val MAX_ENTRIES = 20_000
     private const val FORMAT = "dayflow-backup"
     private const val VERSION = 1
     private const val UID_SUFFIX = "@dayflow"

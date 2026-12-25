@@ -501,7 +501,7 @@
     <string name="data_error_io">The file could not be read or written.</string>
     <string name="data_error_unreadable">This is not a readable Dayflow backup or calendar file.</string>
     <string name="data_error_newer">This backup was made by a newer version of Dayflow.</string>
-    <string name="data_error_too_large">The file is too large (limit: 5 MB or 5000 entries).</string>
+    <string name="data_error_too_large">The file is too large (limit: 10 MB or 20 000 entries).</string>
     <string name="data_error_reminders">Not imported: the file has more than 400 upcoming reminders.</string>
     <string name="widget_quick_add">Add to Dayflow</string>
 </resources>
