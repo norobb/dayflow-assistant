@@ -8,6 +8,7 @@ import android.content.Intent
 import android.graphics.drawable.Icon
 import android.os.Binder
 import android.service.notification.StatusBarNotification
+import androidx.annotation.RequiresApi
 import com.dayflow.app.BuildConfig
 import com.dayflow.app.R
 import de.robv.android.xposed.IXposedHookLoadPackage
@@ -41,6 +42,7 @@ class NotificationButtonHook : IXposedHookLoadPackage {
         XposedBridge.log("Dayflow: notification button hook active")
     }
 
+    @RequiresApi(29)
     private fun addButton(context: Context, sbn: StatusBarNotification) {
         val n = sbn.notification ?: return
         if (sbn.packageName.startsWith("com.dayflow.app")) return
