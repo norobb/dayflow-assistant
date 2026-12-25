@@ -109,6 +109,11 @@ cd android
 ./gradlew test
 ```
 
+The migration tests need the `sqlite3` program on the `PATH`.
+
+### Database Versions
+Changing an entity means: raise `AppDatabase.VERSION`, add a `Migration` to `AppDatabase.MIGRATIONS`, build once and commit the new JSON in `app/schemas/`. There is no destructive fallback. Before a version change (up or down) the database is copied to `no_backup/db-backups/v<old>-<millis>/`.
+
 ### Run On-Device Tests (emulator)
 ```bash
 # Speaks voice notes with the system TTS and transcribes them on the device

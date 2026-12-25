@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased — Android: safer database updates
+
+- A missing migration path no longer wipes the database. Installing an older build over a newer database now stops at launch and keeps the data; install the newer build again. Builds up to 2.1 still wipe on downgrade.
+- Before the database changes version (update or downgrade), a copy is saved in app-private storage (`no_backup/db-backups`). "Reset" deletes these copies.
+
 ## 2026-12-23 — Android: weekly review
 
 - New screen (calendar icon on Today): done, moved and open for the week (Monday–Sunday; on Mondays the week just ended), with one-tap moving of open tasks to a free weekday of next week and up to two hints. Rule-based, on device.
