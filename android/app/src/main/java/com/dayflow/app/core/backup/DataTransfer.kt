@@ -270,9 +270,11 @@ object DataTransfer {
                 return
             }
             val start = props[if (kind == "VEVENT") "DTSTART" else "DUE"]?.let { time(it, zone) }
-            val uid = clean(unescape(props["UID"]?.value.orEmpty()).removeSuffix(UID_SUFFIX), 200)
+            var uid = clean(unescape(props["UID"]?.value.orEmpty()).removeSuffix(UID_SUFFIX), Int.MAX_VALUE)
                 // Without a UID the content decides, so importing the file again adds nothing.
                 .ifEmpty { UUID.nameUUIDFromBytes("$kind|$title|${start?.millis}".toByteArray()).toString() }
+            // Cutting a long UID would merge different entries; hash all of it instead.
+            if (uid.length > 200) uid = UUID.nameUUIDFromBytes(uid.toByteArray()).toString()
             val completed = props["STATUS"]?.value.equals("COMPLETED", true) || "COMPLETED" in props
             val isReminder = props["X-DAYFLOW-TYPE"]?.value.equals("REMINDER", true)
             if (kind == "VEVENT") {

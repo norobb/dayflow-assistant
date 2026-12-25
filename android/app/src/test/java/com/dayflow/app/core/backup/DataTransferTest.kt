@@ -136,4 +136,13 @@ class DataTransferTest {
         assertTrue(json.toByteArray().size <= DataTransfer.MAX_BYTES)
         assertEquals(5001, DataTransfer.parse(json, berlin).data.tasks.size)
     }
+
+    @Test
+    fun longUidsWithTheSameStartStayDistinct() {
+        val entry = { uid: String -> "BEGIN:VTODO\nUID:$uid\nSUMMARY:x\nEND:VTODO\n" }
+        val ics = "BEGIN:VCALENDAR\n" + entry("a".repeat(200) + "1") + entry("a".repeat(200) + "2") + "END:VCALENDAR"
+        val first = DataTransfer.parse(ics, berlin).data
+        assertEquals(2, DataTransfer.newEntries(BackupData(), first).tasks.size)
+        assertEquals(0, DataTransfer.newEntries(first, DataTransfer.parse(ics, berlin).data).size)
+    }
 }
