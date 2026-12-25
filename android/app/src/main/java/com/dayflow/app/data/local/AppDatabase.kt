@@ -6,6 +6,7 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
+import java.io.File
 
 @Database(
     entities = [
@@ -15,8 +16,8 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         ContextEntryEntity::class,
         ActivityEntity::class
     ],
-    version = 3,
-    exportSchema = false
+    version = AppDatabase.VERSION,
+    exportSchema = true
 )
 abstract class AppDatabase : RoomDatabase() {
     abstract fun eventDao(): EventDao
@@ -26,6 +27,9 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun activityDao(): ActivityDao
 
     companion object {
+        /** Raising this needs a new entry in [MIGRATIONS] and a committed schema JSON. */
+        const val VERSION = 3
+
         @Volatile
         private var INSTANCE: AppDatabase? = null
 
@@ -58,15 +62,25 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATIONS = arrayOf(MIGRATION_1_2, MIGRATION_2_3)
+
+        private const val NAME = "dayflow_database"
+
+        // No destructive fallback: without a migration path (e.g. a downgrade) Room throws and keeps the data.
         fun getInstance(context: Context): AppDatabase {
             return INSTANCE ?: synchronized(this) {
-                val instance = Room.databaseBuilder(
-                    context.applicationContext,
-                    AppDatabase::class.java,
-                    "dayflow_database"
-                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3).fallbackToDestructiveMigration().build()
-                INSTANCE = instance
-                instance
+                INSTANCE ?: run {
+                    val app = context.applicationContext
+                    DatabaseBackup.beforeVersionChange(
+                        app.getDatabasePath(NAME),
+                        File(app.noBackupFilesDir, DatabaseBackup.DIR_NAME),
+                        VERSION
+                    )
+                    Room.databaseBuilder(app, AppDatabase::class.java, NAME)
+                        .addMigrations(*MIGRATIONS)
+                        .build()
+                        .also { INSTANCE = it }
+                }
             }
         }
     }

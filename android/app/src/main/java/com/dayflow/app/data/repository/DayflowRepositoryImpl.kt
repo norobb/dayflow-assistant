@@ -15,7 +15,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
 
 class DayflowRepositoryImpl(
-    private val database: AppDatabase
+    private val database: AppDatabase,
+    private val backupDir: java.io.File
 ) : DayflowRepository {
 
     private val currentInsight = MutableStateFlow(
@@ -109,6 +110,7 @@ class DayflowRepositoryImpl(
         database.eventDao().clearAll()
         database.taskDao().clearAll()
         database.reminderDao().clearAll()
+        backupDir.deleteRecursively() // old copies would keep what the user just removed
         currentInsight.value = DayflowInsight(title = "", text = "", visible = false)
     }
 }
