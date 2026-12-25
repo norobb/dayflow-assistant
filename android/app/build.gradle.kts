@@ -71,6 +71,11 @@ android {
     }
 }
 
+// Exported schemas are committed; the migration tests compare against them.
+ksp {
+    arg("room.schemaLocation", "$projectDir/schemas")
+}
+
 dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)

@@ -4,6 +4,7 @@ import android.app.Application
 import com.dayflow.app.ai.DayflowAnalyzer
 import com.dayflow.app.core.sound.SoundAndHaptics
 import com.dayflow.app.data.local.AppDatabase
+import com.dayflow.app.data.local.DatabaseBackup
 import com.dayflow.app.data.preferences.UserPreferences
 import com.dayflow.app.data.repository.DayflowRepositoryImpl
 import com.dayflow.app.domain.repository.DayflowRepository
@@ -25,6 +26,7 @@ import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.launch
+import java.io.File
 
 class DayflowApplication : Application() {
 
@@ -69,7 +71,7 @@ class DayflowApplication : Application() {
         instance = this
 
         database = AppDatabase.getInstance(this)
-        repository = DayflowRepositoryImpl(database)
+        repository = DayflowRepositoryImpl(database, File(noBackupFilesDir, DatabaseBackup.DIR_NAME))
         preferencesRepository = UserPreferences(this)
         soundAndHaptics = SoundAndHaptics(this)
         notificationHelper = NotificationHelper(this)
