@@ -60,28 +60,30 @@ class DayflowAnalyzer(
                 mime.startsWith("audio/") -> extractor.audioText(mediaBytes, language)
                 else -> null
             }
-            if (extracted == null && mime.startsWith("audio/") && effective == LOCAL) {
-                return DayflowAnalysisResult(
-                    sourceType = type,
-                    summaryText = noTranscript(language, extractor.lastAudioError),
-                    hasError = true,
-                    errorMessage = noTranscript(language, extractor.lastAudioError),
-                    confidence = 0f
-                )
-            }
         }
         val text = listOfNotNull(rawInput?.takeIf { it.isNotBlank() }, extracted).joinToString("\n")
         // Media the provider can read itself is sent as-is; otherwise only the extracted text leaves.
         val sendMedia = mediaBytes?.takeIf { if (effective == OPENAI) mime.startsWith("image/") else !needsText }
 
-        val provider = providers.getValue(effective)
+        val used = route(effective, text, mediaBytes != null, sendMedia != null)
+        if (extracted == null && mime.startsWith("audio/") && used == LOCAL && mediaBytes != null) {
+            return DayflowAnalysisResult(
+                sourceType = type,
+                summaryText = noTranscript(language, extractor.lastAudioError),
+                hasError = true,
+                errorMessage = noTranscript(language, extractor.lastAudioError),
+                confidence = 0f
+            )
+        }
+
+        val provider = providers.getValue(used)
         var result = provider.analyze(type, text, sendMedia, mimeType, apiKey, model, ctx)
-        if (effective == LOCAL) {
+        if (used == LOCAL) {
             personal.log(PersonalRepository.LOG_ANALYSIS_LOCAL, "${type.identifier}: on-device (${result.events.size}/${result.tasks.size}/${result.reminders.size})")
         } else {
             personal.log(PersonalRepository.LOG_ANALYSIS_CLOUD, "${type.identifier} → ${provider.name}" + if (sendMedia != null) " (+${mime})" else "")
         }
-        if (result.hasError && effective != LOCAL) {
+        if (result.hasError && used != LOCAL) {
             // Never leave the user empty-handed: fall back to on-device understanding.
             val local = providers.getValue(LOCAL).analyze(
                 type,
@@ -160,5 +162,9 @@ class DayflowAnalyzer(
         const val GEMINI = "gemini"
         const val OPENAI = "openai"
         const val CLAUDE = "claude"
+
+        /** A cloud provider must not get a request without content (unreadable file, no transcript). */
+        fun route(effective: String, text: String, hasMedia: Boolean, sendsMedia: Boolean): String =
+            if (hasMedia && !sendsMedia && text.isBlank()) LOCAL else effective
     }
 }
