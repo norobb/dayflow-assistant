@@ -45,6 +45,13 @@ class OpenAICompatibleProviderTest {
         }
     }
 
+    @Test
+    fun quantizationSuffixStaysInTheModelId() {
+        val id = "google/gemma-4-26b-a4b@q4_k_m"
+        assertEquals(id, OpenAICompatibleProvider.validModel(id))
+        assertEquals(id, ClaudeProvider.validModel(id))
+    }
+
     @After
     fun tearDown() = server.close()
 

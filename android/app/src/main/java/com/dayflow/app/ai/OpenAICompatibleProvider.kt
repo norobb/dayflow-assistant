@@ -92,7 +92,7 @@ class OpenAICompatibleProvider : AIProvider {
         private const val INVALID_URL = "Invalid base URL: it must start with http:// or https://"
 
         /** Ollama ids contain ':' and gateway ids '/'. */
-        fun validModel(raw: String) = raw.trim().takeIf { it.matches(Regex("^[a-zA-Z0-9._:/-]{1,100}$")) } ?: DEFAULT_MODEL
+        fun validModel(raw: String) = raw.trim().takeIf { it.matches(Regex("^[a-zA-Z0-9._:/@-]{1,100}$")) } ?: DEFAULT_MODEL
 
         /** API root for a user-typed URL, or null without a scheme (never guess: the key could go out unencrypted). */
         fun endpoint(override: String): String? {
