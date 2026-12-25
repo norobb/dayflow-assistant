@@ -4,7 +4,6 @@ import com.dayflow.app.domain.model.DayflowEvent
 import com.dayflow.app.domain.model.DayflowReminder
 import com.dayflow.app.domain.model.DayflowTask
 import java.util.Calendar
-import java.util.TimeZone
 
 /** One widget line. [millis] is null for undated items; [hasTime] is false when only the date counts. */
 data class WidgetItem(val title: String, val millis: Long?, val hasTime: Boolean)
@@ -29,8 +28,7 @@ object WidgetItems {
 
         val shownEvents = events.mapNotNull { e ->
             val allDay = e.time.isBlank()
-            // The calendar provider stores all-day entries at UTC midnight.
-            val start = e.startMillis?.let { if (allDay && e.external) utcDateToLocal(it) else it }
+            val start = e.startMillis
             val visible = start == null || (start <= horizon && start >= if (allDay) today else now - HOUR)
             if (visible) WidgetItem(e.title, start, !allDay) else null
         }
@@ -53,12 +51,4 @@ object WidgetItems {
     }
 
     private fun same(a: String, b: String) = a.trim().equals(b.trim(), ignoreCase = true)
-
-    private fun utcDateToLocal(millis: Long): Long {
-        val utc = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply { timeInMillis = millis }
-        return Calendar.getInstance().apply {
-            clear()
-            set(utc.get(Calendar.YEAR), utc.get(Calendar.MONTH), utc.get(Calendar.DAY_OF_MONTH))
-        }.timeInMillis
-    }
 }

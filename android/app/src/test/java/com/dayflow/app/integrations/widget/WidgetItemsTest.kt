@@ -6,7 +6,6 @@ import com.dayflow.app.domain.model.DayflowTask
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.util.Calendar
-import java.util.TimeZone
 
 class WidgetItemsTest {
 
@@ -47,23 +46,6 @@ class WidgetItemsTest {
         listOf("today"),
         titles(listOf(event("today", now - 3 * hour, ""), event("yesterday", now - day, "")))
     )
-
-    @Test
-    fun calendarAllDayKeepsItsDateWestOfUtc() {
-        val previous = TimeZone.getDefault()
-        TimeZone.setDefault(TimeZone.getTimeZone("America/New_York"))
-        try {
-            val utcMidnight = Calendar.getInstance(TimeZone.getTimeZone("UTC"))
-                .apply { clear(); set(2026, Calendar.DECEMBER, 23) }.timeInMillis
-            val local = Calendar.getInstance().apply { clear(); set(2026, Calendar.DECEMBER, 23, 12, 0) }.timeInMillis
-            val items = WidgetItems.upcoming(
-                listOf(event("holiday", utcMidnight, "").copy(external = true)), emptyList(), emptyList(), local
-            )
-            assertEquals(listOf("holiday"), items.map { it.title })
-        } finally {
-            TimeZone.setDefault(previous)
-        }
-    }
 
     @Test
     fun overdueFirstUndatedLastCompletedAndFarHidden() = assertEquals(
