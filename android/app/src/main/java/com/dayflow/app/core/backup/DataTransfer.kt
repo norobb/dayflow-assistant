@@ -33,8 +33,9 @@ class BackupException(val reason: Reason) : Exception(reason.name) {
 
 /** Reads and writes Dayflow's export files (JSON backup, iCalendar). Pure JVM code; all input is untrusted. */
 object DataTransfer {
-    const val MAX_BYTES = 5 * 1024 * 1024
-    const val MAX_ENTRIES = 5000
+    // shortcut: fixed caps against hostile files; raise them if a real backup ever exceeds them.
+    const val MAX_BYTES = 10 * 1024 * 1024
+    const val MAX_ENTRIES = 20_000
     private const val FORMAT = "dayflow-backup"
     private const val VERSION = 1
     private const val UID_SUFFIX = "@dayflow"
@@ -269,9 +270,11 @@ object DataTransfer {
                 return
             }
             val start = props[if (kind == "VEVENT") "DTSTART" else "DUE"]?.let { time(it, zone) }
-            val uid = clean(unescape(props["UID"]?.value.orEmpty()).removeSuffix(UID_SUFFIX), 200)
+            var uid = clean(unescape(props["UID"]?.value.orEmpty()).removeSuffix(UID_SUFFIX), Int.MAX_VALUE)
                 // Without a UID the content decides, so importing the file again adds nothing.
                 .ifEmpty { UUID.nameUUIDFromBytes("$kind|$title|${start?.millis}".toByteArray()).toString() }
+            // Cutting a long UID would merge different entries; hash all of it instead.
+            if (uid.length > 200) uid = UUID.nameUUIDFromBytes(uid.toByteArray()).toString()
             val completed = props["STATUS"]?.value.equals("COMPLETED", true) || "COMPLETED" in props
             val isReminder = props["X-DAYFLOW-TYPE"]?.value.equals("REMINDER", true)
             if (kind == "VEVENT") {

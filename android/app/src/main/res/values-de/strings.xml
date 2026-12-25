@@ -501,7 +501,7 @@
     <string name="data_error_io">Die Datei konnte nicht gelesen oder geschrieben werden.</string>
     <string name="data_error_unreadable">Das ist keine lesbare Dayflow-Sicherung oder Kalenderdatei.</string>
     <string name="data_error_newer">Diese Sicherung stammt von einer neueren Dayflow-Version.</string>
-    <string name="data_error_too_large">Die Datei ist zu groß (Grenze: 5 MB oder 5000 Einträge).</string>
-    <string name="data_error_reminders">Nicht importiert: Die Datei enthält mehr als 400 anstehende Erinnerungen.</string>
+    <string name="data_error_too_large">Die Datei ist zu groß (Grenze: 10 MB oder 20 000 Einträge).</string>
+    <string name="data_error_reminders">Nicht importiert: Es gäbe dann mehr als 400 anstehende Erinnerungen.</string>
     <string name="widget_quick_add">Zu Dayflow hinzufügen</string>
 </resources>

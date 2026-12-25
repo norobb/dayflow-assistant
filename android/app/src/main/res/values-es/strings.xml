@@ -501,7 +501,7 @@
     <string name="data_error_io">No se pudo leer o escribir el archivo.</string>
     <string name="data_error_unreadable">No es una copia de Dayflow ni un archivo de calendario legible.</string>
     <string name="data_error_newer">Esta copia se creó con una versión más reciente de Dayflow.</string>
-    <string name="data_error_too_large">El archivo es demasiado grande (límite: 5 MB o 5000 entradas).</string>
-    <string name="data_error_reminders">No se ha importado: el archivo tiene más de 400 recordatorios futuros.</string>
+    <string name="data_error_too_large">El archivo es demasiado grande (límite: 10 MB o 20 000 entradas).</string>
+    <string name="data_error_reminders">No se ha importado: habría más de 400 recordatorios futuros.</string>
     <string name="widget_quick_add">Añadir a Dayflow</string>
 </resources>

@@ -78,7 +78,7 @@ class ClaudeProvider : AIProvider {
         const val DEFAULT_MODEL = "claude-sonnet-5-5"
         const val DEFAULT_ENDPOINT = "https://api.anthropic.com"
         /** Gateway model ids may contain ':' or '/' (e.g. "gemma4-12b:latest", "anthropic/claude-…"). */
-        fun validModel(raw: String) = raw.trim().takeIf { it.matches(Regex("^[a-zA-Z0-9._:/-]{1,100}$")) } ?: DEFAULT_MODEL
+        fun validModel(raw: String) = raw.trim().takeIf { it.matches(Regex("^[a-zA-Z0-9._:/@-]{1,100}$")) } ?: DEFAULT_MODEL
         fun headers(key: String) = buildMap {
             put("anthropic-version", "2023-06-01")
             if (key.isNotBlank()) put("x-api-key", key)

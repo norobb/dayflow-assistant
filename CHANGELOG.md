@@ -9,6 +9,15 @@
 - A missing migration path no longer wipes the database. Installing an older build over a newer database now stops at launch and keeps the data; install the newer build again. Builds up to 2.1 still wipe on downgrade.
 - Before the database changes version (update or downgrade), a copy is saved in app-private storage (`no_backup/db-backups`). "Reset" deletes these copies.
 
+## 2026-12-25 — Android: bug fixes
+
+- All-day calendar events no longer appear one day early west of UTC (weekly review, Today, briefing, widget).
+- Model ids containing `@` are kept instead of silently replaced by the default model.
+- An unreadable PDF or image, or a failed transcript, is no longer sent to a cloud provider as an empty request.
+- Import limits raised to 20 000 entries and 10 MB so that large own backups can be restored.
+- ICS entries with UIDs longer than 200 characters are no longer merged.
+- Import counts already scheduled reminders against the 400-alarm limit.
+
 ## 2026-12-23 — Android: weekly review
 
 - New screen (calendar icon on Today): done, moved and open for the week (Monday–Sunday; on Mondays the week just ended), with one-tap moving of open tasks to a free weekday of next week and up to two hints. Rule-based, on device.

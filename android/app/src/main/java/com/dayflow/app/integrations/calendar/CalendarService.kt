@@ -15,6 +15,7 @@ import com.dayflow.app.domain.model.SourceType
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
+import java.util.Calendar
 import java.util.TimeZone
 
 /**
@@ -167,7 +168,7 @@ class CalendarService(private val context: Context) {
                                 location = c.getString(3)?.ifBlank { null },
                                 dateLabel = "",
                                 sourceType = SourceType.DEFAULT,
-                                startMillis = begin,
+                                startMillis = localStart(begin, allDay),
                                 calendarEventId = eventId,
                                 external = true
                             )
@@ -194,6 +195,16 @@ class CalendarService(private val context: Context) {
         const val LOCAL_CALENDAR_NAME = "Dayflow"
         const val DESCRIPTION_MARKER = "Organized by Dayflow"
         const val DEFAULT_DURATION_MS = 3_600_000L
+
+        /** The provider stores all-day entries at UTC midnight; this is the same date at local midnight. */
+        fun localStart(begin: Long, allDay: Boolean): Long {
+            if (!allDay) return begin
+            val utc = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply { timeInMillis = begin }
+            return Calendar.getInstance().apply {
+                clear()
+                set(utc.get(Calendar.YEAR), utc.get(Calendar.MONTH), utc.get(Calendar.DAY_OF_MONTH))
+            }.timeInMillis
+        }
 
         /** Strips control characters and caps length for calendar text fields. */
         fun sanitizeField(value: String?, maxLength: Int = 500): String? {
