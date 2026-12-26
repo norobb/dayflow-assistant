@@ -10,6 +10,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import com.dayflow.app.domain.repository.PreferencesRepository
+import kotlinx.coroutines.flow.first
 import java.util.Locale
 
 @Composable
@@ -62,6 +64,15 @@ private tailrec fun Context.findActivityResultRegistryOwner(): ActivityResultReg
     if (this is ActivityResultRegistryOwner) return this
     val unwrapped = (this as? ContextWrapper)?.baseContext ?: return null
     return unwrapped.findActivityResultRegistryOwner()
+}
+
+/** Takes over a language picked for Dayflow in the Android settings (Android 13+). */
+suspend fun adoptAppLocale(context: Context, preferences: PreferencesRepository) {
+    if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.TIRAMISU) return
+    val locales = context.getSystemService(android.app.LocaleManager::class.java)?.applicationLocales ?: return
+    if (locales.isEmpty) return
+    val language = locales[0].language
+    if (language in setOf("en", "de", "es") && language != preferences.getLanguage().first()) preferences.setLanguage(language)
 }
 
 /**

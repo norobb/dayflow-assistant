@@ -150,7 +150,8 @@ class CalendarService(private val context: Context) {
             CalendarContract.Instances.BEGIN,
             CalendarContract.Instances.TITLE,
             CalendarContract.Instances.EVENT_LOCATION,
-            CalendarContract.Instances.ALL_DAY
+            CalendarContract.Instances.ALL_DAY,
+            CalendarContract.Instances.END
         )
         return runCatching {
             context.contentResolver.query(uri, projection, null, null, "${CalendarContract.Instances.BEGIN} ASC")?.use { c ->
@@ -170,7 +171,8 @@ class CalendarService(private val context: Context) {
                                 sourceType = SourceType.DEFAULT,
                                 startMillis = localStart(begin, allDay),
                                 calendarEventId = eventId,
-                                external = true
+                                external = true,
+                                endMillis = if (allDay || c.isNull(5)) null else c.getLong(5)
                             )
                         )
                     }

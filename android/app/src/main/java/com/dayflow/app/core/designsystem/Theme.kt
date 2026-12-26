@@ -26,7 +26,12 @@ private val DayflowSignatureLightColorScheme = lightColorScheme(
     onSurface = DayflowTextLight,
     surfaceVariant = DayflowCardWhiteLight,
     onSurfaceVariant = DayflowTextMutedLight,
-    outline = DayflowBorderLight
+    outline = DayflowBorderLight,
+    surfaceContainerLowest = DayflowCardLight,
+    surfaceContainerLow = DayflowCardLight,
+    surfaceContainer = DayflowCardLight,
+    surfaceContainerHigh = DayflowCardLight,
+    surfaceContainerHighest = DayflowBgLight
 )
 
 private val DayflowSignatureDarkColorScheme = darkColorScheme(
@@ -42,7 +47,12 @@ private val DayflowSignatureDarkColorScheme = darkColorScheme(
     onSurface = DayflowTextDark,
     surfaceVariant = DayflowCardElevatedDark,
     onSurfaceVariant = DayflowTextMutedDark,
-    outline = DayflowBorderDark
+    outline = DayflowBorderDark,
+    surfaceContainerLowest = DayflowCardDark,
+    surfaceContainerLow = DayflowCardDark,
+    surfaceContainer = DayflowCardDark,
+    surfaceContainerHigh = DayflowCardDark,
+    surfaceContainerHighest = DayflowCardElevatedDark
 )
 
 private val M3LightColorScheme = lightColorScheme(

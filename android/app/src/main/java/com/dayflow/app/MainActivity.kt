@@ -22,6 +22,9 @@ class MainActivity : ComponentActivity() {
 
         val app = application as DayflowApplication
 
+        // A change in the Android settings recreates the activity, so it is picked up here.
+        app.applicationScope.launch { runCatching { com.dayflow.app.core.util.adoptAppLocale(app, app.preferencesRepository) } }
+
         // Start the ambient message-overlay service while the app is in the
         // foreground; starting it from Application.onCreate crashes when the
         // process boots in the background.

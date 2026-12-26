@@ -3,6 +3,7 @@ package com.dayflow.app.integrations.widget
 import com.dayflow.app.domain.model.DayflowEvent
 import com.dayflow.app.domain.model.DayflowReminder
 import com.dayflow.app.domain.model.DayflowTask
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.util.Calendar
@@ -73,4 +74,26 @@ class WidgetItemsTest {
         listOf("Call mum"),
         titles(tasks = listOf(task("Call mum")), reminders = listOf(reminder("Call mum", now + hour)))
     )
+
+    @Test
+    fun onlyTasksCanBeCheckedOff() = assertEquals(
+        listOf(null, null, "t"),
+        WidgetItems.upcoming(
+            listOf(event("event", now + hour)),
+            listOf(task("task", now + 3 * hour).copy(id = "t")),
+            listOf(reminder("reminder", now + 2 * hour)),
+            now
+        ).map { it.taskId }
+    )
+
+    @Test
+    fun secondTapDoesNotReopenTheTask() = runBlocking {
+        var stored = task("task").copy(id = "t")
+        var toggles = 0
+        repeat(2) {
+            WidgetItems.completeIfOpen("t", { listOf(stored) }) { toggles++; stored = stored.copy(completed = !stored.completed) }
+        }
+        assertEquals(1, toggles)
+        assertEquals(true, stored.completed)
+    }
 }

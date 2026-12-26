@@ -23,7 +23,9 @@ data class ScreenCandidate(
     val evidence: String = "",
     val confidence: Float = 0.7f,
     /** Resolved start (events/reminders) or due time (tasks); null if unknown. */
-    val startMillis: Long? = null
+    val startMillis: Long? = null,
+    /** ISO weekdays of a weekly series (events only). */
+    val weekdays: Set<Int> = emptySet()
 ) {
     /** "Tomorrow · 17:30" style secondary line, built by the UI. */
     val scheduleLabel: String

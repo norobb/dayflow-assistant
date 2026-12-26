@@ -33,7 +33,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dayflow.app.core.designsystem.ButtonShape
-import com.dayflow.app.core.designsystem.DayflowBorder
 import androidx.compose.material3.MaterialTheme
 import com.dayflow.app.core.designsystem.rememberReducedMotion
 
@@ -126,8 +125,8 @@ fun DayflowSecondaryButton(
         modifier = modifier
             .pressScale(interactionSource, enabled)
             .clip(ButtonShape)
-            .background(Color.White)
-            .border(width = 1.dp, color = DayflowBorder, shape = ButtonShape)
+            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .border(width = 1.dp, color = MaterialTheme.colorScheme.outline, shape = ButtonShape)
             .clickable(
                 interactionSource = interactionSource,
                 indication = LocalIndication.current,

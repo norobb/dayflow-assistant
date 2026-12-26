@@ -1,5 +1,6 @@
 package com.dayflow.app.integrations.notification
 
+import com.dayflow.app.core.util.DateResolver
 import android.app.AlarmManager
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -202,7 +203,7 @@ class NotificationHelper(private val context: Context) {
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return
 
         val cleanTitle = sanitizeNotificationText(reminder.title, 200) ?: "Reminder"
-        val cleanTime = sanitizeNotificationText(reminder.timeLabel, 100) ?: ""
+        val cleanTime = sanitizeNotificationText(DateResolver.withoutDay(reminder.timeLabel), 100) ?: ""
 
         val intent = Intent(context, ReminderReceiver::class.java).apply {
             putExtra(EXTRA_REMINDER_ID, reminder.id)

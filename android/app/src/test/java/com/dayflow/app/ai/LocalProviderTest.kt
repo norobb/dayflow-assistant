@@ -144,4 +144,46 @@ class LocalProviderTest {
         val r = run("Thanks, that was a great evening!")
         assertEquals(0, r.events.size + r.tasks.size + r.reminders.size)
     }
+
+    @Test fun weeklySeriesBecomesOneEventWithWeekdays() {
+        listOf(
+            "Jeden Dienstag und Donnerstag 18 Uhr Training" to "de",
+            "Team meeting every Monday at 9:00" to "en",
+            "Todos los martes clase de yoga a las 18" to "es"
+        ).forEach { (text, lang) ->
+            val event = run(text, lang).events.single()
+            assertTrue(text, event.weekdays.isNotEmpty())
+            assertTrue(event.title, listOf("jeden", "every", "todos").none { event.title.contains(it, ignoreCase = true) })
+            assertTrue(text, event.startMillis!! > System.currentTimeMillis())
+        }
+    }
+
+    @Test fun startDatesIntervalsAndTasksStayAsBefore() {
+        listOf(
+            "Training jeden zweiten Dienstag 18 Uhr",
+            "Training jeden Dienstag 18 Uhr. Start am 12.01.2027",
+            "Team meeting next Monday at 9:00",
+            "Training jeden Dienstag"
+        ).forEach { text -> assertTrue(text, run(text, "de").events.all { it.weekdays.isEmpty() }) }
+        assertTrue(run("Bring the documents every Monday at 9:00").events.isEmpty())
+    }
+
+    @Test fun cloudWeekdaysAreValidatedAndNeedATime() {
+        val raw = """{"events":[
+            {"title":"Gym","time":"6 pm","weekdays":[2,4,9,0]},
+            {"title":"No time","date":"2027-03-09","weekdays":[2]}]}"""
+        val (gym, untimed) = CloudPrompt.parse(raw, SourceType.MESSAGE, null, AnalysisContext(language = "de")).events
+        assertEquals(setOf(2, 4), gym.weekdays)
+        assertEquals("18:00", gym.time)
+        assertEquals("Jeden Dienstag und Donnerstag", gym.dateLabel)
+        assertTrue(untimed.weekdays.isEmpty())
+    }
+
+    @Test fun clockWordIsNotPartOfTheTitle() {
+        val single = run("Zahnarzttermin morgen um 15:30 Uhr", "de").events.single()
+        assertEquals("Zahnarzttermin", single.title)
+        assertEquals(15 to 30, hourOf(single.startMillis))
+        assertEquals("Yogakurs", run("Montags 7:30 Uhr Yogakurs", "de").events.single().title)
+        assertEquals("Reunión con Ana", run("Reunión con Ana mañana a las 17:30h", "es").events.single().title)
+    }
 }

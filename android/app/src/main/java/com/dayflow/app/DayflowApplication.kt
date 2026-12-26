@@ -23,6 +23,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.launch
@@ -92,7 +93,8 @@ class DayflowApplication : Application() {
             runCatching { AutomationScheduler.reschedule(this@DayflowApplication) }
         }
         applicationScope.launch {
-            preferencesRepository.getLanguage().collect { com.dayflow.app.core.util.applyAppLocale(this@DayflowApplication, it) }
+            runCatching { com.dayflow.app.core.util.adoptAppLocale(this@DayflowApplication, preferencesRepository) }
+            preferencesRepository.getLanguage().distinctUntilChanged().collect { com.dayflow.app.core.util.applyAppLocale(this@DayflowApplication, it) }
         }
         applicationScope.launch { preferencesRepository.isSoundEnabled().collect { soundAndHaptics.soundEnabled = it } }
         applicationScope.launch { preferencesRepository.isHapticEnabled().collect { soundAndHaptics.hapticEnabled = it } }

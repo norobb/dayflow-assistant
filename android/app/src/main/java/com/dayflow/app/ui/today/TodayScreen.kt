@@ -1,5 +1,6 @@
 package com.dayflow.app.ui.today
 
+import android.text.format.DateFormat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -58,6 +59,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -95,7 +97,7 @@ fun TodayScreen(
 ) {
     val state by viewModel.uiState.collectAsState()
     val locale = LocalConfiguration.current.locales[0]
-    val currentDateStr = SimpleDateFormat("EEEE, d. MMMM", locale).format(Date())
+    val currentDateStr = SimpleDateFormat(DateFormat.getBestDateTimePattern(locale, "EEEEdMMMM"), locale).format(Date())
     var confirmReset by remember { mutableStateOf(false) }
     var lateDraft by remember { mutableStateOf<SmartAction?>(null) }
 
@@ -339,7 +341,7 @@ private fun TimelineEventCard(event: DayflowEvent, language: String, onDelete: (
     val rail = MaterialTheme.colorScheme.primary
     // Signature: the day as a planner margin — time column, ink rail with a dot per entry.
     Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
-        Column(Modifier.width(56.dp).padding(top = 2.dp)) {
+        Column(Modifier.width(56.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)).padding(top = 2.dp)) {
             Text(
                 event.time.ifBlank { "–" },
                 style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"),
@@ -404,8 +406,9 @@ private fun TodayTaskCard(task: DayflowTask, onToggle: () -> Unit) {
                     color = if (task.completed) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
                     textDecoration = if (task.completed) TextDecoration.LineThrough else null
                 )
-                if (!task.dueDate.isNullOrBlank()) {
-                    Text(task.dueDate, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                val due = DateResolver.currentLabel(task.dueMillis, task.dueDate, LocalConfiguration.current.locales[0].language)
+                if (due != null) {
+                    Text(due, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             SourceBadge(label = sourceLabel(task.sourceType))
@@ -415,14 +418,14 @@ private fun TodayTaskCard(task: DayflowTask, onToggle: () -> Unit) {
 
 @Composable
 private fun ReminderRow(reminder: DayflowReminder, onDone: () -> Unit) {
-    val fmt = remember { SimpleDateFormat("EEE HH:mm", java.util.Locale.getDefault()) }
+    val time = DateResolver.currentLabel(reminder.scheduledTimeMillis, "00:00", LocalConfiguration.current.locales[0].language).orEmpty()
     DayflowCard {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Outlined.NotificationsNone, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
                 Text(reminder.title, fontSize = 14.sp, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onSurface)
-                Text(fmt.format(Date(reminder.scheduledTimeMillis)), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(time, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             TextButton(onClick = onDone) { Text(stringResource(R.string.notif_action_done)) }
         }

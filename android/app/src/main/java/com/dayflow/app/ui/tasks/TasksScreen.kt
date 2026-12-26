@@ -1,5 +1,7 @@
 package com.dayflow.app.ui.tasks
 
+import com.dayflow.app.core.util.DateResolver
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -257,9 +259,10 @@ private fun TaskRowItem(
                     color = if (task.completed) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
                     textDecoration = if (task.completed) TextDecoration.LineThrough else null
                 )
-                if (!task.dueDate.isNullOrBlank()) {
+                val due = DateResolver.currentLabel(task.dueMillis, task.dueDate, LocalConfiguration.current.locales[0].language)
+                if (due != null) {
                     Text(
-                        text = task.dueDate,
+                        text = due,
                         fontSize = 11.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

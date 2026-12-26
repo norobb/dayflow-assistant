@@ -30,6 +30,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -37,8 +38,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dayflow.app.R
@@ -52,6 +55,9 @@ fun DayflowBottomBar(
     modifier: Modifier = Modifier
 ) {
     val navInsets = WindowInsets.navigationBars.asPaddingValues()
+    val density = LocalDensity.current
+    // Five labels share one row: beyond 1.2 the last one would be cut off.
+    val barDensity = Density(density.density, density.fontScale.coerceAtMost(1.2f))
 
     // Floating capsule: content scrolls underneath, the bar keeps a margin from every edge.
     Box(
@@ -66,7 +72,7 @@ fun DayflowBottomBar(
             shadowElevation = 10.dp,
             border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f))
         ) {
-        Column(modifier = Modifier.fillMaxWidth()) {
+        CompositionLocalProvider(LocalDensity provides barDensity) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -139,6 +145,7 @@ private fun CentralOrganizeButton(
             text = stringResource(R.string.nav_understand),
             color = MaterialTheme.colorScheme.primary,
             fontSize = 10.sp,
+            maxLines = 1,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(top = 2.dp)
         )
@@ -189,6 +196,7 @@ private fun NavItem(
             text = label,
             color = iconColor,
             fontSize = 10.sp,
+            maxLines = 1,
             fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
             modifier = Modifier.padding(top = 2.dp)
         )

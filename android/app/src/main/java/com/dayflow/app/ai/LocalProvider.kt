@@ -52,7 +52,8 @@ class LocalProvider(
                     location = resolveAlias(c.location, c.evidence, context.aliases),
                     dateLabel = c.dateLabel.orEmpty(),
                     sourceType = type,
-                    startMillis = c.startMillis
+                    startMillis = c.startMillis,
+                    weekdays = c.weekdays
                 )
                 CandidateKind.TASK -> tasks += DayflowTask(
                     title = c.title,

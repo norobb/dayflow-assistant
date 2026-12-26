@@ -18,7 +18,8 @@ object ScreenCandidateSaver {
                     location = candidate.location,
                     dateLabel = candidate.dateLabel.orEmpty(),
                     sourceType = source,
-                    startMillis = candidate.startMillis
+                    startMillis = candidate.startMillis,
+                    weekdays = candidate.weekdays
                 )
             )
             CandidateKind.TASK -> committer.addTask(

@@ -74,6 +74,7 @@ object DayInsights {
             }.timeInMillis
             DayflowEvent(
                 id = "routine-${e.id}", time = e.time, title = e.term, dateLabel = "",
+                location = e.value.ifBlank { null },
                 sourceType = com.dayflow.app.domain.model.SourceType.CUSTOM, startMillis = start, external = true
             )
         }

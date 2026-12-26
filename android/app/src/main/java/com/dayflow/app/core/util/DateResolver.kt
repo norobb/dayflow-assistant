@@ -147,10 +147,94 @@ object DateResolver {
         runCatching { LocalDate.of(y, m, d) }.getOrNull()
 
     // ------------------------------------------------------------------
+    // Weekly series
+    // ------------------------------------------------------------------
+
+    data class SeriesMatch(val days: Set<Int>, val range: IntRange, val text: String)
+
+    private const val germanAdverbs = "(?:montags|dienstags|mittwochs|donnerstags|freitags|samstags|sonntags)"
+    private const val englishPlurals = "(?:mondays|tuesdays|wednesdays|thursdays|fridays|saturdays|sundays)"
+    private const val listSep = "(?:\\s*,\\s*(?:(?:und|and|y)\\s+)?|\\s+(?:und|and|y|sowie)\\s+|\\s*[&+]\\s*)" +
+        "(?:(?:jeden|am|every|on|los|el)\\s+)?"
+    private val anyDay = "(?:$weekdayAlt)s?"
+    private const val workdayWords =
+        "werktags|jeden\\s+werktag|every\\s+weekday|todos\\s+los\\s+d[ií]as\\s+laborables|entre\\s+semana"
+    private const val dailyWords = "täglich|jeden\\s+tag|every\\s+day|todos\\s+los\\s+d[ií]as|cada\\s+d[ií]a"
+
+    private val seriesPattern = Regex(
+        "$L(?:($workdayWords)|($dailyWords)|" +
+            "(?:(?:immer\\s+)?(?:an\\s+)?jede[nm]|every|each|todos\\s+los|los|cada)\\s+$anyDay(?:$listSep$anyDay)*|" +
+            "on\\s+$englishPlurals(?:$listSep$englishPlurals)*|" +
+            "(?:immer\\s+)?$germanAdverbs(?:$listSep$germanAdverbs)*)$R",
+        opts
+    )
+    private val dayName = Regex(weekdayAlt, opts)
+    private val looseDayName = Regex("$L$anyDay$R", opts)
+
+    /** Intervals, exceptions and open start/end dates: routines cannot express them. */
+    private val notWeekly = Regex(
+        "$L(?:alle\\s+(?:\\d+|zwei|drei|vier)\\s+(?:wochen|tage|monate)|jede[nrms]?\\s+(?:zweite|dritte|vierte|erste|letzte)\\p{L}*|" +
+            "(?:im|des)\\s+monats?|(?:un)?gerade\\p{L}*\\s+(?:kalender)?wochen?|(?:14[-\\s]?|vierzehn)tägig\\p{L}*|" +
+            "every\\s+(?:other|second|third|fourth|\\d+)|(?:of|in)\\s+the\\s+month|a\\s+month|biweekly|fortnight\\p{L}*|" +
+            "cada\\s+(?:dos|tres|cuatro|quince|\\d+|otr[oa])|del\\s+mes|quincenal\\p{L}*|außer|ausser|except|excepto|salvo|" +
+            "(?:ab|bis|seit|from|until|till|through|starting|desde|hasta|a\\s+partir\\s+del?)\\s+" +
+            "(?:(?:dem|zum|zur|next|the|el|la|nächste[rnms]?|kommende[rnms]?|ende|anfang|mitte|end\\s+of)\\s+)*" +
+            "(?:januar|februar|märz|april|mai|juni|juli|august|september|oktober|november|dezember|january|february|march|may|" +
+            "june|july|october|december|enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre|" +
+            "woche|week|semana|monat|month|mes|jahr|year|año|sommer|winter|frühling|herbst|summer|spring|autumn|ostern|easter))$R",
+        opts
+    )
+
+    /** True when [text] carries an explicit date or an interval besides its series expressions. */
+    fun seriesVetoed(text: String): Boolean {
+        val rest = seriesPattern.replace(text, " ")
+        return notWeekly.containsMatchIn(rest) || findDate(rest) != null
+    }
+
+    /** The one weekly expression in [text] ("jeden Dienstag", "on Mondays", "täglich"), else null. */
+    fun findWeekdays(text: String): SeriesMatch? {
+        val m = seriesPattern.findAll(text).singleOrNull() ?: return null
+        if (looseDayName.containsMatchIn(text.removeRange(m.range)) || seriesVetoed(text)) return null
+        val days = when {
+            m.groups[1] != null -> (1..5).toSet()
+            m.groups[2] != null -> (1..7).toSet()
+            else -> dayName.findAll(m.value)
+                .mapNotNull { weekdays[it.value.lowercase(Locale.ROOT)]?.value }.toSortedSet()
+        }
+        return SeriesMatch(days, m.range, m.value)
+    }
+
+    /** Canonical wording for [days]; [findWeekdays] reads it back, so it survives editing. */
+    fun seriesPhrase(days: Set<Int>, language: String): String {
+        val lang = language.take(2)
+        if (days.size == 7) return when (lang) { "de" -> "Täglich"; "es" -> "Todos los días"; else -> "Every day" }
+        if (days == (1..5).toSet()) {
+            return when (lang) { "de" -> "Werktags"; "es" -> "Todos los días laborables"; else -> "Every weekday" }
+        }
+        val locale = Locale.forLanguageTag(if (lang == "de" || lang == "es") lang else "en")
+        val names = days.sorted().map {
+            val name = DayOfWeek.of(it).getDisplayName(java.time.format.TextStyle.FULL, locale)
+            if (lang == "es" && it >= 6) "${name}s" else name
+        }
+        val and = when (lang) { "de" -> " und "; "es" -> " y "; else -> " and " }
+        val list = if (names.size == 1) names[0] else names.dropLast(1).joinToString(", ") + and + names.last()
+        return when (lang) { "de" -> "Jeden "; "es" -> "Todos los "; else -> "Every " } + list
+    }
+
+    /** Next moment after [now] that falls on one of [days] at [time]. */
+    fun nextOccurrence(days: Set<Int>, time: LocalTime, now: Long, zone: ZoneId = ZoneId.systemDefault()): Long? {
+        val today = java.time.Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
+        return (0L..7L).map { today.plusDays(it) }
+            .filter { it.dayOfWeek.value in days }
+            .map { toMillis(it, time, zone) }
+            .firstOrNull { it > now }
+    }
+
+    // ------------------------------------------------------------------
     // Times
     // ------------------------------------------------------------------
 
-    private val colonTime = Regex("(?<![\\d.:])([01]?\\d|2[0-3])[:.]([0-5]\\d)(?![\\d.]\\d)")
+    private val colonTime = Regex("(?<![\\d.:])([01]?\\d|2[0-3])[:.]([0-5]\\d)(?![\\d.]\\d)(?:\\s?(?:uhr|h)(?![\\p{L}]))?", opts)
     private val amPmTime = Regex("(?<![\\d:])(1[0-2]|0?[1-9])(?::([0-5]\\d))?\\s?(a\\.?m\\.?|p\\.?m\\.?)(?![\\p{L}])", opts)
     private val hourWord = Regex("(?<![\\d:])([01]?\\d|2[0-3])\\s?(?:uhr|h)(?![\\p{L}])", opts)
     private val spanishHour = Regex("(?<![\\p{L}])a las\\s+([01]?\\d|2[0-3])(?![\\d:.])(?:\\s*(?:h|horas)(?![\\p{L}]))?", opts)
@@ -208,6 +292,24 @@ object DateResolver {
         if (date == null && millis <= now) millis = toMillis(today.plusDays(1), t, zone)
         return millis
     }
+
+    /**
+     * Label for a stored date as seen today. [stored] was written when the item was saved, so its
+     * "Tomorrow" goes stale; it only decides whether a time belongs to the label.
+     */
+    fun currentLabel(millis: Long?, stored: String?, language: String, now: Long = System.currentTimeMillis()): String? {
+        if (millis == null) return stored?.ifBlank { null }
+        val zone = ZoneId.systemDefault()
+        val at = java.time.Instant.ofEpochMilli(millis).atZone(zone)
+        val today = java.time.Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
+        val day = friendlyLabel(at.toLocalDate(), today, language)
+        val timed = stored != null && findTime(stored, findDate(stored, today)?.range) != null
+        return if (timed) "$day · %02d:%02d".format(Locale.ROOT, at.hour, at.minute) else day
+    }
+
+    /** "Tomorrow · 15:00 (−30 min)" -> "15:00 (−30 min)": a notification fires later, when "Tomorrow" is wrong. */
+    fun withoutDay(label: String): String =
+        Regex("(?<!\\d)\\d{1,2}:\\d{2}").find(label)?.let { label.substring(it.range.first) }.orEmpty()
 
     /** "Tomorrow" / "Mon, 12 Jun" style label for UI, relative to [today]. */
     fun friendlyLabel(date: LocalDate, today: LocalDate, language: String): String {

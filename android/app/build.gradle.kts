@@ -1,7 +1,7 @@
 // CI passes its run number so every CI build is newer than the release it builds on.
 val ciRun = System.getenv("DAYFLOW_CI_RUN")?.toIntOrNull() ?: 0
-val baseVersionCode = 5
-val baseVersionName = "2.1"
+val baseVersionCode = 6
+val baseVersionName = "2.2"
 
 plugins {
     alias(libs.plugins.android.application)

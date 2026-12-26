@@ -1,6 +1,7 @@
 package com.dayflow.app.data.repository
 
 import com.dayflow.app.core.util.DateResolver
+import com.dayflow.app.core.util.DayInsights
 import com.dayflow.app.domain.model.DayflowAnalysisResult
 import com.dayflow.app.domain.model.DayflowEvent
 import com.dayflow.app.domain.model.DayflowReminder
@@ -14,6 +15,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
+import java.time.Instant
+import java.time.ZoneId
 import java.util.Locale
 
 /**
@@ -40,8 +43,34 @@ class ItemCommitter(
         return Report(result.events.size + result.tasks.size + result.reminders.size, failed)
     }
 
+    /** Everything already planned on the days of the timed [events]: Dayflow, device calendar, routines. */
+    suspend fun busyEvents(events: List<DayflowEvent>): List<DayflowEvent> = withContext(Dispatchers.IO) {
+        val zone = ZoneId.systemDefault()
+        val days = events.filter { it.time.isNotBlank() }
+            .mapNotNull { e -> e.startMillis?.let { Instant.ofEpochMilli(it).atZone(zone).toLocalDate() } }
+            .distinct()
+        if (days.isEmpty()) return@withContext emptyList()
+        val stored = repository.observeEvents().first()
+        val ownIds = stored.mapNotNull { it.calendarEventId }.toSet()
+        val syncOn = prefs.boolPref(PrefKeys.CALENDAR_SYNC, true).first()
+        val routines = personal.routines()
+        stored + days.flatMap { day ->
+            val from = day.atStartOfDay(zone).toInstant().toEpochMilli()
+            val to = day.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
+            val external = if (syncOn) calendar.readEvents(from, to, ownIds) else emptyList()
+            external + DayInsights.routinesToday(routines, day.atTime(12, 0).atZone(zone).toInstant().toEpochMilli())
+        }
+    }
+
     /** Saves the event; returns false when calendar sync is on but the calendar write failed. */
     suspend fun addEvent(event: DayflowEvent): Boolean = withContext(Dispatchers.IO) {
+        // A series becomes a routine: no event row, no calendar write.
+        val routineTime = if (event.weekdays.isEmpty()) null else DateResolver.findTime(event.time)?.label
+        if (routineTime != null) {
+            personal.addRoutine(event.title, event.weekdays, routineTime, event.location.orEmpty())
+            personal.log(PersonalRepository.LOG_SAVED, "Routine: ${event.title}")
+            return@withContext true
+        }
         val start = event.startMillis ?: DateResolver.resolveMillis(event.dateLabel, event.time)
         val syncOn = prefs.boolPref(PrefKeys.CALENDAR_SYNC, true).first()
         val calendarId = if (syncOn) {

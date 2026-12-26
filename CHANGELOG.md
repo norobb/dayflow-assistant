@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-26 — Android 2.2: conflicts, routines and widget check-off
+
+- Review card: an event that overlaps a Dayflow event, a device calendar entry (with calendar sync on) or a routine shows a warning and, if there is room before 21:00, a button that takes the next free time. Saving stays possible.
+- "jeden Dienstag", "every Monday", "todos los martes", "täglich", "werktags" and similar with a time are saved as a routine (with its location) instead of a single event. No calendar entry and no reminder is created for it. Intervals and start or end dates stay single events.
+- Homescreen widget: tasks have a circle that completes them in place.
+- Tasks, reminders, the weekly review and reminder notifications no longer show an outdated "Tomorrow" or "Today"; the label follows the stored date.
+- "um 15:30 Uhr" and "17:30h" no longer leave "Uhr" or "h" in the title.
+- The date on Today follows the format of the app language.
+- Dark mode: secondary buttons are no longer white, and switches that are off are visible.
+- Settings show the installed version instead of a fixed number.
+- A language picked for Dayflow in the Android settings is no longer reverted by the app.
+- Large font sizes no longer cut off the last label in the bottom bar or wrap the times on Today.
+
 ## 2026-12-24 — Android: crash fix when sharing
 
 - Sharing text with an event no longer crashes when the event cannot be added to the system calendar; the message with Retry and Close appears instead.

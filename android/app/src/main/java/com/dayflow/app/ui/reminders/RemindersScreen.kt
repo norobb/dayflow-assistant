@@ -1,5 +1,7 @@
 package com.dayflow.app.ui.reminders
 
+import com.dayflow.app.core.util.DateResolver
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -218,7 +220,7 @@ private fun ReminderRowItem(
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
-                    text = reminder.timeLabel,
+                    text = DateResolver.currentLabel(reminder.scheduledTimeMillis, "00:00", LocalConfiguration.current.locales[0].language).orEmpty(),
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Medium,
                     color = MaterialTheme.colorScheme.primary

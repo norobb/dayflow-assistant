@@ -13,5 +13,9 @@ data class DayflowEvent(
     /** Row id in the system calendar once written there. */
     val calendarEventId: Long? = null,
     /** True for items read live from the device calendar (not stored by Dayflow). */
-    val external: Boolean = false
+    val external: Boolean = false,
+    /** End of a device calendar entry; in memory only. */
+    val endMillis: Long? = null,
+    /** ISO weekdays 1..7; non-empty means "save as routine". */
+    val weekdays: Set<Int> = emptySet()
 )

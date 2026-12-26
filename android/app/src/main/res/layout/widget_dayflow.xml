@@ -43,6 +43,15 @@
             android:orientation="horizontal"
             android:visibility="gone">
 
+            <ImageView
+                android:id="@+id/widget_done1"
+                android:layout_width="40dp"
+                android:layout_height="match_parent"
+                android:focusable="true"
+                android:scaleType="center"
+                android:src="@drawable/widget_circle"
+                android:visibility="gone" />
+
             <TextView
                 android:id="@+id/widget_title1"
                 android:layout_width="0dp"
@@ -72,6 +81,15 @@
             android:orientation="horizontal"
             android:visibility="gone">
 
+            <ImageView
+                android:id="@+id/widget_done2"
+                android:layout_width="40dp"
+                android:layout_height="match_parent"
+                android:focusable="true"
+                android:scaleType="center"
+                android:src="@drawable/widget_circle"
+                android:visibility="gone" />
+
             <TextView
                 android:id="@+id/widget_title2"
                 android:layout_width="0dp"
@@ -100,6 +118,15 @@
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:visibility="gone">
+
+            <ImageView
+                android:id="@+id/widget_done3"
+                android:layout_width="40dp"
+                android:layout_height="match_parent"
+                android:focusable="true"
+                android:scaleType="center"
+                android:src="@drawable/widget_circle"
+                android:visibility="gone" />
 
             <TextView
                 android:id="@+id/widget_title3"

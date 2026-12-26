@@ -15,16 +15,17 @@ class PersonalRepository(private val db: AppDatabase) {
 
     suspend fun addContact(name: String) = upsertUnique(ContextEntryEntity.KIND_CONTACT, name, "")
 
-    suspend fun addRoutine(title: String, weekdays: Set<Int>, time: String) {
+    /** The same title, days and time is stored once. The location lives in `value`. */
+    suspend fun addRoutine(title: String, weekdays: Set<Int>, time: String, location: String = "") {
         val clean = clean(title) ?: return
-        db.contextDao().upsert(
-            ContextEntryEntity(
-                kind = ContextEntryEntity.KIND_ROUTINE,
-                term = clean,
-                weekdays = weekdays.filter { it in 1..7 }.sorted().joinToString(","),
-                time = time.takeIf { it.matches(Regex("^([01]\\d|2[0-3]):[0-5]\\d$")) }.orEmpty()
-            )
+        val entry = ContextEntryEntity(
+            kind = ContextEntryEntity.KIND_ROUTINE,
+            term = clean,
+            value = clean(location).orEmpty(),
+            weekdays = weekdays.filter { it in 1..7 }.sorted().joinToString(","),
+            time = time.takeIf { it.matches(Regex("^([01]\\d|2[0-3]):[0-5]\\d$")) }.orEmpty()
         )
+        if (routines().none { sameRoutine(it, entry) }) db.contextDao().upsert(entry)
     }
 
     /** Counts a sender each time they appear; becomes a frequent contact on repeat. */
@@ -75,6 +76,9 @@ class PersonalRepository(private val db: AppDatabase) {
         v.replace(Regex("[\\x00-\\x1F\\x7F]"), " ").trim().take(200).ifBlank { null }
 
     companion object {
+        internal fun sameRoutine(a: ContextEntryEntity, b: ContextEntryEntity) =
+            a.term.equals(b.term, ignoreCase = true) && a.weekdays == b.weekdays && a.time == b.time
+
         const val LOG_ANALYSIS_LOCAL = "analysis_local"
         const val LOG_ANALYSIS_CLOUD = "analysis_cloud"
         const val LOG_CALENDAR = "calendar"

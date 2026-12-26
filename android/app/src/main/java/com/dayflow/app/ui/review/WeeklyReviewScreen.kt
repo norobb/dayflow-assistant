@@ -1,5 +1,6 @@
 package com.dayflow.app.ui.review
 
+import com.dayflow.app.core.util.DateResolver
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -81,14 +82,14 @@ fun WeeklyReviewScreen(viewModel: WeeklyReviewViewModel, onBack: () -> Unit) {
             if (review.postponed.isNotEmpty()) {
                 item { Header(stringResource(R.string.review_postponed)) }
                 items(review.postponed, key = { "p-" + it.id }) { task ->
-                    TaskLine(task, detail = task.dueDate, onToggle = { viewModel.toggleTask(task.id) })
+                    TaskLine(task, detail = DateResolver.currentLabel(task.dueMillis, task.dueDate, LocalConfiguration.current.locales[0].language), onToggle = { viewModel.toggleTask(task.id) })
                 }
             }
             if (review.openCount > 0) {
                 item { Header(stringResource(R.string.review_open)) }
                 items(review.open, key = { "o-" + it.id }) { task ->
                     val target = review.targets.getValue(task.id)
-                    TaskLine(task, detail = task.dueDate, onToggle = { viewModel.toggleTask(task.id) }) {
+                    TaskLine(task, detail = DateResolver.currentLabel(task.dueMillis, task.dueDate, LocalConfiguration.current.locales[0].language), onToggle = { viewModel.toggleTask(task.id) }) {
                         TextButton(onClick = { viewModel.postpone(task.id, target, day(target)) }) {
                             Text(stringResource(R.string.review_move_to, day(target)))
                         }

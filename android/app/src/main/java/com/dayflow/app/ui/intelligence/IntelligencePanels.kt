@@ -42,6 +42,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.dayflow.app.ui.components.dayflowSwitchColors
 import com.dayflow.app.R
 import com.dayflow.app.integrations.accessibility.context.ScreenCapture
 import com.dayflow.app.ui.components.DayflowCard
@@ -227,7 +228,7 @@ private fun ToggleRow(
                 lineHeight = 15.sp
             )
         }
-        Switch(checked = checked, onCheckedChange = onToggle)
+        Switch(checked = checked, onCheckedChange = onToggle, colors = dayflowSwitchColors())
     }
 }
 

@@ -51,6 +51,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import com.dayflow.app.ui.components.dayflowSwitchColors
 import com.dayflow.app.DayflowApplication
 import com.dayflow.app.R
 import com.dayflow.app.ai.ClaudeProvider
@@ -93,7 +94,7 @@ fun BoolPrefRow(key: String, default: Boolean, title: String, desc: String? = nu
             if (desc != null) Text(desc, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Spacer(Modifier.width(8.dp))
-        Switch(checked = value, onCheckedChange = null)
+        Switch(checked = value, onCheckedChange = null, colors = dayflowSwitchColors())
     }
 }
 

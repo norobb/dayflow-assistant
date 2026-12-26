@@ -33,10 +33,11 @@ object CloudPrompt {
             Today is ${now.toLocalDate()} (${now.dayOfWeek}), current time ${"%02d:%02d".format(now.hour, now.minute)}, timezone ${zone.id}.
             Write titles in the input's language (user interface language: ${ctx.language}). Keep titles short (max 8 words).$vocabulary$contacts
             Return ONLY JSON:
-            {"events":[{"title":"","date":"YYYY-MM-DD or null","time":"HH:mm or null","location":"or null"}],
+            {"events":[{"title":"","date":"YYYY-MM-DD or null","time":"HH:mm or null","location":"or null","weekdays":[]}],
              "tasks":[{"title":"","due_date":"YYYY-MM-DD or null","due_time":"HH:mm or null"}],
              "reminders":[{"title":"","date":"YYYY-MM-DD","time":"HH:mm"}],
              "summary":"1 sentence","insight":"one helpful, concrete hint or empty"}
+            "weekdays" (1 = Monday … 7 = Sunday) is only for an event with a time that repeats every week without start date, end date, interval or exception; then date is null. Otherwise [].
             Resolve relative dates ("tomorrow", "next Monday") to absolute dates. Never invent dates or times that are not in the input; use null.
         """.trimIndent()
     }
@@ -63,10 +64,19 @@ object CloudPrompt {
                 val o = arr.optJSONObject(i) ?: return@mapNotNull null
                 val title = s(o, "title").ifBlank { return@mapNotNull null }
                 val date = s(o, "date", 40); val time = s(o, "time", 40)
+                val clock = DateResolver.findTime(time)
+                val days = if (clock == null) emptySet() else o.optJSONArray("weekdays")?.let { list ->
+                    (0 until list.length()).map { list.optInt(it) }.filter { it in 1..7 }.toSortedSet()
+                }.orEmpty()
+                val series = days.isNotEmpty()
                 DayflowEvent(
-                    title = title, time = time, dateLabel = label(date),
+                    title = title,
+                    time = if (series) clock!!.label else time,
+                    dateLabel = if (series) DateResolver.seriesPhrase(days, ctx.language) else label(date),
                     location = s(o, "location").ifBlank { null },
-                    sourceType = type, startMillis = millis(date, time)
+                    sourceType = type,
+                    startMillis = if (series) DateResolver.nextOccurrence(days, clock!!.time, ctx.now) else millis(date, time),
+                    weekdays = days
                 )
             }
         }.orEmpty()

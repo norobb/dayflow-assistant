@@ -136,7 +136,7 @@
     <string name="settings_reset_data">Restablecer datos de prueba</string>
     <string name="settings_reset_success">Datos restablecidos a los valores por defecto.</string>
     <string name="settings_about">Acerca de Dayflow</string>
-    <string name="settings_version">Versión 2.1 (Android nativo)</string>
+    <string name="settings_version">Versión %1$s (Android nativo)</string>
 
     <!-- Notifications & Permissions -->
     <string name="notif_channel_reminders">Recordatorios de Dayflow</string>
@@ -504,4 +504,7 @@
     <string name="data_error_too_large">El archivo es demasiado grande (límite: 10 MB o 20 000 entradas).</string>
     <string name="data_error_reminders">No se ha importado: habría más de 400 recordatorios futuros.</string>
     <string name="widget_quick_add">Añadir a Dayflow</string>
+    <string name="verify_conflict">Coincide con %1$s</string>
+    <string name="verify_use_free">Cambiar a %1$s</string>
+    <string name="widget_complete_task">Completar %1$s</string>
 </resources>

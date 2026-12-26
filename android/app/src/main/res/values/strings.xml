@@ -136,7 +136,7 @@
     <string name="settings_reset_data">Reset mock seed data</string>
     <string name="settings_reset_success">Reset data to defaults.</string>
     <string name="settings_about">About Dayflow</string>
-    <string name="settings_version">Version 2.1 (native Android)</string>
+    <string name="settings_version">Version %1$s (native Android)</string>
 
     <!-- Notifications & Permissions -->
     <string name="notif_channel_reminders">Dayflow reminders</string>
@@ -504,4 +504,7 @@
     <string name="data_error_too_large">The file is too large (limit: 10 MB or 20 000 entries).</string>
     <string name="data_error_reminders">Not imported: there would be more than 400 upcoming reminders.</string>
     <string name="widget_quick_add">Add to Dayflow</string>
+    <string name="verify_conflict">Overlaps with %1$s</string>
+    <string name="verify_use_free">Use %1$s instead</string>
+    <string name="widget_complete_task">Complete %1$s</string>
 </resources>

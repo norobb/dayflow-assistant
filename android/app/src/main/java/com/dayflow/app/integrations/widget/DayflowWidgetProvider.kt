@@ -6,6 +6,7 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.text.format.DateFormat
 import android.text.format.DateUtils
 import android.view.View
@@ -41,11 +42,32 @@ class DayflowWidgetProvider : AppWidgetProvider() {
         }
     }
 
+    override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action != ACTION_COMPLETE_TASK) return super.onReceive(context, intent)
+        val taskId = intent.data?.lastPathSegment ?: return
+        val app = context.applicationContext as DayflowApplication
+        val pending = goAsync()
+        app.applicationScope.launch {
+            try {
+                runCatching {
+                    WidgetItems.completeIfOpen(taskId, { app.repository.observeTasks().first() }, app.repository::toggleTask)
+                    refresh(app)
+                }
+            } finally {
+                pending.finish()
+            }
+        }
+    }
+
     companion object {
+        private const val ACTION_COMPLETE_TASK = "com.dayflow.app.widget.COMPLETE_TASK"
+
+        private class Row(val row: Int, val done: Int, val title: Int, val time: Int)
+
         private val rows = listOf(
-            Triple(R.id.widget_row1, R.id.widget_title1, R.id.widget_when1),
-            Triple(R.id.widget_row2, R.id.widget_title2, R.id.widget_when2),
-            Triple(R.id.widget_row3, R.id.widget_title3, R.id.widget_when3)
+            Row(R.id.widget_row1, R.id.widget_done1, R.id.widget_title1, R.id.widget_when1),
+            Row(R.id.widget_row2, R.id.widget_done2, R.id.widget_title2, R.id.widget_when2),
+            Row(R.id.widget_row3, R.id.widget_done3, R.id.widget_title3, R.id.widget_when3)
         )
 
         suspend fun refresh(app: DayflowApplication) {
@@ -74,12 +96,17 @@ class DayflowWidgetProvider : AppWidgetProvider() {
             val text = NotificationHelper.localized(context, language)
             val locale = Locale.forLanguageTag(language)
             val views = RemoteViews(context.packageName, R.layout.widget_dayflow)
-            rows.forEachIndexed { i, (row, title, time) ->
+            rows.forEachIndexed { i, ids ->
                 val item = items.getOrNull(i)
-                views.setViewVisibility(row, if (item == null) View.GONE else View.VISIBLE)
+                views.setViewVisibility(ids.row, if (item == null) View.GONE else View.VISIBLE)
                 if (item != null) {
-                    views.setTextViewText(title, item.title)
-                    views.setTextViewText(time, whenLabel(item, locale))
+                    views.setTextViewText(ids.title, item.title)
+                    views.setTextViewText(ids.time, whenLabel(item, locale))
+                }
+                views.setViewVisibility(ids.done, if (item?.taskId == null) View.GONE else View.VISIBLE)
+                item?.taskId?.let { id ->
+                    views.setContentDescription(ids.done, text.getString(R.string.widget_complete_task, item.title))
+                    views.setOnClickPendingIntent(ids.done, completeTask(context, id))
                 }
             }
             views.setViewVisibility(R.id.widget_empty, if (items.isEmpty()) View.VISIBLE else View.GONE)
@@ -99,6 +126,16 @@ class DayflowWidgetProvider : AppWidgetProvider() {
             }
             return SimpleDateFormat(DateFormat.getBestDateTimePattern(locale, skeleton), locale).format(millis)
         }
+
+        // The task id in the data URI gives every task its own PendingIntent.
+        private fun completeTask(context: Context, taskId: String): PendingIntent = PendingIntent.getBroadcast(
+            context,
+            0,
+            Intent(context, DayflowWidgetProvider::class.java)
+                .setAction(ACTION_COMPLETE_TASK)
+                .setData(Uri.Builder().scheme("dayflow").authority("task").appendPath(taskId).build()),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
 
         // The distinct action keeps these PendingIntents apart from the notification ones.
         private fun openApp(context: Context, action: String): PendingIntent = PendingIntent.getActivity(

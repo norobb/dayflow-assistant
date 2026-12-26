@@ -71,8 +71,8 @@ Every feature announced on the Dayflow website is implemented and was tested on 
 | Google Calendar sync | `CalendarService`: writes to the chosen calendar (Google primary or a local "Dayflow" calendar), reads device calendars live, deletes in sync |
 | Screen intelligence | Accessibility capture, floating bubble (`ScreenIntelligenceBubbleService`), screen map, cross-app screen agent (open app → act → done; uses the selected AI provider, simple goals work on device), safety gate |
 | Smart verified actions | `SmartActionPlanner`: open link, route, dial, e-mail, reply / running-late drafts (SMS or share sheet) — always confirmed, never sent by Dayflow |
-| Human confirmation | `VerificationCard`: every item can be unchecked or edited before saving |
-| Personal context | Vocabulary (term → meaning), routines (weekdays + time), learned frequent contacts (`PersonalRepository`) |
+| Human confirmation | `VerificationCard`: every item can be unchecked or edited before saving; overlapping events are flagged with the next free time (`ScheduleConflicts`) |
+| Personal context | Vocabulary (term → meaning), routines (weekdays + time, also recognized from "every Monday"-style input), learned frequent contacts (`PersonalRepository`) |
 | Multi-provider model settings | On-device, Gemini, Anthropic-compatible (Messages API: Claude gateways, Ollama, LiteLLM), OpenAI-compatible (OpenAI, OpenRouter, Ollama, LM Studio; images only as media, text-only models get the recognized text); optional gateway URL, retry on 429/503, cloud failures fall back to on-device |
 | System automation workflows | Morning briefing, reminder before each event, suggestions from messages, task clean-up (`AutomationScheduler`, `ItemCommitter`) |
 | Privacy & transparency | Explicit permissions, notifications always analyzed on device, activity log of everything Dayflow did and what went to a cloud model |
@@ -87,7 +87,7 @@ Reminders survive reboots (`BootReceiver`); the cross-platform desktop app from 
 
 ## Homescreen Widget
 
-`DayflowWidgetProvider` shows the next three events (Dayflow, device calendar, routines), reminders and open tasks from the coming 7 days, selected by `WidgetItems`. The plus button opens the quick input. It redraws on data changes and every 30 minutes. Not yet verified on a device or emulator.
+`DayflowWidgetProvider` shows the next three events (Dayflow, device calendar, routines), reminders and open tasks from the coming 7 days, selected by `WidgetItems`. The plus button opens the quick input; the circle before a task completes it in place. It redraws on data changes and every 30 minutes. Not yet verified on a device or emulator.
 
 ---
 

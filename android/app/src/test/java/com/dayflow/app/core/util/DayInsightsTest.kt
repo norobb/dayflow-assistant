@@ -44,4 +44,9 @@ class DayInsightsTest {
         assertEquals("Guten Morgen – 2 Termine heute", title)
         assertEquals("13:00  A\n15:00  B", text)
     }
+
+    @Test fun routinesCarryTheirLocation() {
+        val run = ContextEntryEntity(kind = ContextEntryEntity.KIND_ROUTINE, term = "Run", value = "Park", weekdays = "6", time = "18:00")
+        assertEquals("Park", DayInsights.routinesToday(listOf(run), now).single().location)
+    }
 }

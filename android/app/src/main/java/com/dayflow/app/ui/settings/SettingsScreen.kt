@@ -45,6 +45,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import com.dayflow.app.ui.components.dayflowSwitchColors
 import com.dayflow.app.core.util.PermissionUtils
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -52,7 +53,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -317,10 +317,7 @@ fun SettingsScreen(
                         Switch(
                             checked = uiState.soundEnabled,
                             onCheckedChange = { viewModel.toggleSound(it) },
-                            colors = SwitchDefaults.colors(
-                                checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
-                                checkedTrackColor = MaterialTheme.colorScheme.primary
-                            )
+                            colors = dayflowSwitchColors()
                         )
                     }
                 }
@@ -352,10 +349,7 @@ fun SettingsScreen(
                         Switch(
                             checked = uiState.hapticEnabled,
                             onCheckedChange = { viewModel.toggleHaptic(it) },
-                            colors = SwitchDefaults.colors(
-                                checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
-                                checkedTrackColor = MaterialTheme.colorScheme.primary
-                            )
+                            colors = dayflowSwitchColors()
                         )
                     }
                 }
@@ -515,7 +509,7 @@ fun SettingsScreen(
 
                         // Status Info
                         val statusText = when (val status = updateStatus) {
-                            is UpdateStatus.Idle -> stringResource(R.string.settings_version)
+                            is UpdateStatus.Idle -> stringResource(R.string.settings_version, com.dayflow.app.BuildConfig.VERSION_NAME)
                             is UpdateStatus.Checking -> stringResource(R.string.settings_status_checking)
                             is UpdateStatus.NoUpdateAvailable -> stringResource(R.string.settings_status_up_to_date, status.currentVersion)
                             is UpdateStatus.UpdateAvailable -> stringResource(R.string.settings_status_update_available, status.versionTag)
@@ -633,7 +627,7 @@ fun SettingsScreen(
                     ) {
                         com.dayflow.app.ui.components.DayflowSymbol(Modifier.size(36.dp))
                         Text(
-                            text = stringResource(R.string.settings_version),
+                            text = stringResource(R.string.settings_version, com.dayflow.app.BuildConfig.VERSION_NAME),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )

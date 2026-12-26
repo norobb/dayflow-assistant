@@ -38,15 +38,21 @@ class ScreenContextAnalyzer {
 
         val candidates = mutableListOf<ScreenCandidate>()
         var lastSchedule: Schedule? = null
+        // A start or end date anywhere in the input means the series cannot be stored as a routine.
+        val allowSeries = !DateResolver.seriesVetoed(lines.joinToString("\n"))
         segments.forEach { segment ->
-            var candidate = classify(segment, lang, today) ?: return@forEach
+            var candidate = classify(segment, lang, today, now, allowSeries) ?: return@forEach
             // "…tomorrow at 17:30. And bring the documents." -> the task is due then too.
             if (candidate.kind == CandidateKind.TASK && candidate.startMillis == null && lastSchedule != null) {
                 val s = lastSchedule!!
                 candidate = candidate.copy(dateLabel = s.dateLabel, timeLabel = s.timeLabel, startMillis = s.millis)
             }
             if (candidate.startMillis != null) {
-                lastSchedule = Schedule(candidate.dateLabel, candidate.timeLabel, candidate.startMillis)
+                // A follow-up task is due once, at the next occurrence, not weekly.
+                val dateLabel = if (candidate.weekdays.isEmpty()) candidate.dateLabel else DateResolver.friendlyLabel(
+                    Instant.ofEpochMilli(candidate.startMillis!!).atZone(ZoneId.systemDefault()).toLocalDate(), today, lang
+                )
+                lastSchedule = Schedule(dateLabel, candidate.timeLabel, candidate.startMillis)
             }
             // Screen readers repeat a message with a prefix ("Max said …"): same schedule + contained title = same item.
             val duplicate = candidates.indexOfFirst {
@@ -58,7 +64,7 @@ class ScreenContextAnalyzer {
             else if (candidate.title.length < candidates[duplicate].title.length) candidates[duplicate] = candidate
         }
         if (candidates.none { it.kind == CandidateKind.EVENT }) {
-            documentEvent(lines, lang, today)?.let { doc ->
+            documentEvent(lines, lang, today, now, allowSeries)?.let { doc ->
                 if (candidates.none { it.title.equals(doc.title, ignoreCase = true) }) candidates.add(0, doc)
             }
         }
@@ -74,20 +80,31 @@ class ScreenContextAnalyzer {
      * ("Dentist Appointment" / "Tuesday • 14:30" / "Dental Care Center").
      * When no single line is an event, look at the block as a whole.
      */
-    private fun documentEvent(lines: List<String>, lang: String, today: LocalDate): ScreenCandidate? {
+    private fun documentEvent(
+        lines: List<String>,
+        lang: String,
+        today: LocalDate,
+        now: Long,
+        allowSeries: Boolean
+    ): ScreenCandidate? {
         val clean = lines.flatMap { it.split('\n') }.map(::cleanSegment).filter { it.length >= 3 }
         if (clean.isEmpty()) return null
         val titleLine = clean.firstOrNull { eventNouns.matches(it.lowercase(Locale.ROOT)) && it.length <= MAX_TITLE_LENGTH }
             ?: return null
-        val title = cleanTitle(titleLine, DateResolver.findDate(titleLine, today), DateResolver.findTime(titleLine))
+        val titleSeries = if (allowSeries) DateResolver.findWeekdays(titleLine) else null
+        val titleDate = titleSeries?.let { DateResolver.DateMatch(today, it.range, it.text) }
+            ?: DateResolver.findDate(titleLine, today)
+        val title = cleanTitle(titleLine, titleDate, DateResolver.findTime(titleLine))
         if (title.length < MIN_TITLE_LENGTH) return null
         // Read the schedule and venue from the title onwards: a status-bar clock or
         // header above the appointment ("9:41") is not its time.
         val titleIndex = clean.indexOf(titleLine)
         val ordered = clean.drop(titleIndex) + clean.take(titleIndex)
         val whole = ordered.joinToString(" \n ")
-        val date = DateResolver.findDate(whole, today, dayFirst = lang != "en")
-        val time = DateResolver.findTime(whole, date?.range)
+        val series = (if (allowSeries) DateResolver.findWeekdays(whole) else null)
+            ?.takeIf { DateResolver.findTime(whole, it.range) != null }
+        val date = if (series != null) null else DateResolver.findDate(whole, today, dayFirst = lang != "en")
+        val time = DateResolver.findTime(whole, date?.range ?: series?.range)
         if (date == null && time == null) return null
         val location = ordered.firstOrNull { line ->
             venueWords.matches(line.lowercase(Locale.ROOT)) && line.length <= MAX_LOCATION_LENGTH + 20 &&
@@ -95,16 +112,19 @@ class ScreenContextAnalyzer {
         }?.let { line ->
             line.replace(Regex("\\s*[•·|]\\s*"), ", ").trim(' ', ',')
         } ?: extractLocation(whole.replace(" \n ", ". "), null)
-        val millis = DateResolver.toMillis(date?.date ?: today, time?.time)
+        val millis = series?.let { DateResolver.nextOccurrence(it.days, time!!.time, now) }
+            ?: DateResolver.toMillis(date?.date ?: today, time?.time)
         return ScreenCandidate(
             kind = CandidateKind.EVENT,
             title = title,
             timeLabel = time?.label,
-            dateLabel = date?.let { DateResolver.friendlyLabel(it.date, today, lang) },
+            dateLabel = series?.let { DateResolver.seriesPhrase(it.days, lang) }
+                ?: date?.let { DateResolver.friendlyLabel(it.date, today, lang) },
             location = location,
             evidence = clean.take(4).joinToString(" · ").take(MAX_EVIDENCE_LENGTH),
             confidence = 0.75f + (if (date != null && time != null) 0.1f else 0f),
-            startMillis = millis
+            startMillis = millis,
+            weekdays = series?.days.orEmpty()
         )
     }
 
@@ -112,12 +132,20 @@ class ScreenContextAnalyzer {
     // Classification
     // ------------------------------------------------------------------
 
-    private fun classify(segment: String, lang: String, today: LocalDate): ScreenCandidate? {
+    private fun classify(segment: String, lang: String, today: LocalDate, now: Long, allowSeries: Boolean): ScreenCandidate? {
         val lower = segment.lowercase(Locale.ROOT)
         if (uiChrome.matches(lower.trim())) return null
         val date = DateResolver.findDate(segment, today, dayFirst = lang != "en")
         val time = DateResolver.findTime(segment, date?.range)
         val hasSchedule = time != null || date != null
+        // Only timed events become a series; tasks and reminders are read as before.
+        val series = (if (allowSeries) DateResolver.findWeekdays(segment) else null)
+            ?.takeIf { DateResolver.findTime(segment, it.range) != null }
+        fun event(strong: Boolean) = if (series == null) {
+            build(segment, CandidateKind.EVENT, time, date, lang, today, strong)
+        } else {
+            build(segment, CandidateKind.EVENT, DateResolver.findTime(segment, series.range), null, lang, today, strong, series, now)
+        }
 
         val isReminder = reminderWords.matches(lower)
         val isTask = taskVerbs.matches(lower)
@@ -131,12 +159,8 @@ class ScreenContextAnalyzer {
         }
 
         // An appointment noun plus a time/date is the clearest event signal.
-        if ((isEvent || isLocation) && hasSchedule && time != null) {
-            return build(segment, CandidateKind.EVENT, time, date, lang, today, strong = isEvent)
-        }
-        if (isEvent && hasSchedule) {
-            return build(segment, CandidateKind.EVENT, time, date, lang, today, strong = true)
-        }
+        if ((isEvent || isLocation) && (hasSchedule && time != null || series != null)) return event(isEvent)
+        if (isEvent && hasSchedule) return event(true)
 
         // A plain action verb is a task (even without a date).
         if (isTask) {
@@ -144,9 +168,7 @@ class ScreenContextAnalyzer {
         }
 
         // "Meet me at 8 pm tomorrow" — a concrete day *and* time is an appointment.
-        if (date != null && time != null && segment.length > 12) {
-            return build(segment, CandidateKind.EVENT, time, date, lang, today, strong = false)
-        }
+        if ((date != null && time != null || series != null) && segment.length > 12) return event(false)
 
         return null
     }
@@ -158,25 +180,32 @@ class ScreenContextAnalyzer {
         date: DateResolver.DateMatch?,
         lang: String,
         today: LocalDate,
-        strong: Boolean
+        strong: Boolean,
+        series: DateResolver.SeriesMatch? = null,
+        now: Long = 0L
     ): ScreenCandidate? {
-        val title = cleanTitle(segment, date, time)
+        // The series expression is cut from the title like a date.
+        val cut = series?.let { DateResolver.DateMatch(today, it.range, it.text) } ?: date
+        val title = cleanTitle(segment, cut, time)
         if (title.length < MIN_TITLE_LENGTH) return null
 
         var confidence = BASE_CONFIDENCE
         if (time != null) confidence += 0.20f
-        if (date != null) confidence += 0.10f
+        if (cut != null) confidence += 0.10f
         if (strong) confidence += 0.10f
-        if (kind == CandidateKind.EVENT && time != null && date != null) confidence += 0.05f
+        if (kind == CandidateKind.EVENT && time != null && cut != null) confidence += 0.05f
         confidence = confidence.coerceAtMost(0.95f)
 
-        val millis = if (date != null || time != null) {
+        val millis = if (series != null) {
+            DateResolver.nextOccurrence(series.days, time!!.time, now)
+        } else if (date != null || time != null) {
             var m = DateResolver.toMillis(date?.date ?: today, time?.time)
             // A bare time that already passed refers to tomorrow.
             if (date == null && m <= System.currentTimeMillis()) m = DateResolver.toMillis(today.plusDays(1), time?.time)
             m
         } else null
         val dateLabel = when {
+            series != null -> DateResolver.seriesPhrase(series.days, lang)
             date != null -> DateResolver.friendlyLabel(date.date, today, lang)
             millis != null -> DateResolver.friendlyLabel(
                 Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault()).toLocalDate(), today, lang
@@ -189,10 +218,11 @@ class ScreenContextAnalyzer {
             title = title,
             timeLabel = time?.label,
             dateLabel = dateLabel,
-            location = if (kind == CandidateKind.EVENT) extractLocation(segment, date?.text) else null,
+            location = if (kind == CandidateKind.EVENT) extractLocation(segment, cut?.text) else null,
             evidence = segment.take(MAX_EVIDENCE_LENGTH),
             confidence = confidence,
-            startMillis = millis
+            startMillis = millis,
+            weekdays = series?.days.orEmpty()
         )
     }
 

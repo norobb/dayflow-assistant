@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -41,6 +42,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -51,11 +53,16 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.dayflow.app.DayflowApplication
 import com.dayflow.app.R
 import com.dayflow.app.core.actions.SmartAction
 import com.dayflow.app.core.actions.SmartActionPlanner
 import com.dayflow.app.core.util.DateResolver
+import com.dayflow.app.core.util.ScheduleConflicts
 import com.dayflow.app.domain.model.DayflowAnalysisResult
+import com.dayflow.app.domain.model.DayflowEvent
+import java.time.Instant
+import java.time.ZoneId
 
 /**
  * Human-in-the-loop review: every detected item can be unchecked or edited
@@ -74,6 +81,10 @@ fun VerificationCard(
     var editing by remember { mutableStateOf<EditTarget?>(null) }
     var showSource by remember { mutableStateOf(false) }
     val actions = remember(current) { SmartActionPlanner.plan(current, sender, language) }
+    val app = LocalContext.current.applicationContext as DayflowApplication
+    val busy by produceState(emptyList<DayflowEvent>(), current.events) {
+        value = app.itemCommitter.busyEvents(current.events)
+    }
     val empty = current.events.isEmpty() && current.tasks.isEmpty() && current.reminders.isEmpty()
 
     Surface(
@@ -112,13 +123,25 @@ fun VerificationCard(
                 current.events.forEach { ev ->
                     ItemRow(
                         icon = Icons.Outlined.CalendarMonth,
-                        label = stringResource(R.string.verify_event),
+                        label = stringResource(if (ev.weekdays.isEmpty()) R.string.verify_event else R.string.source_routine),
                         title = ev.title,
                         detail = listOf(ev.dateLabel, ev.time, ev.location.orEmpty()).filter { it.isNotBlank() }.joinToString(" · "),
                         checked = ev.id !in excluded,
                         onCheck = { excluded = if (it) excluded - ev.id else excluded + ev.id },
                         onEdit = { editing = EditTarget(ev.id, ev.title, listOf(ev.dateLabel, ev.time).filter { s -> s.isNotBlank() }.joinToString(" "), ev.location.orEmpty(), true) }
                     )
+                    val conflicts = if (ev.id in excluded) emptyList() else ScheduleConflicts.find(ev, busy)
+                    if (conflicts.isNotEmpty()) {
+                        ConflictWarning(
+                            titles = conflicts.map { it.title }.distinct().joinToString(", "),
+                            free = ScheduleConflicts.nextFree(ev, busy),
+                            onUse = { start, time ->
+                                current = current.copy(
+                                    events = current.events.map { if (it.id == ev.id) it.copy(time = time, startMillis = start) else it }
+                                )
+                            }
+                        )
+                    }
                 }
                 current.tasks.forEach { tk ->
                     ItemRow(
@@ -184,14 +207,31 @@ fun VerificationCard(
             val millis = DateResolver.resolveMillis(whenText)
             current = current.copy(
                 events = current.events.map {
-                    if (it.id != target.id) it else {
+                    if (it.id != target.id) it
+                    // An untouched when-text keeps the series as it is.
+                    else if (it.weekdays.isNotEmpty() && whenText == target.whenText) {
+                        it.copy(title = title, location = location.ifBlank { null })
+                    } else {
+                        val series = DateResolver.findWeekdays(whenText)
+                        val clock = series?.let { s -> DateResolver.findTime(whenText, s.range) }
+                        if (series != null && clock != null) {
+                            return@map it.copy(
+                                title = title, location = location.ifBlank { null },
+                                time = clock.label,
+                                dateLabel = DateResolver.seriesPhrase(series.days, language),
+                                startMillis = DateResolver.nextOccurrence(series.days, clock.time, System.currentTimeMillis()),
+                                weekdays = series.days
+                            )
+                        }
                         val parsedTime = DateResolver.findTime(whenText)?.label
                         val date = DateResolver.findDate(whenText)
                         it.copy(
                             title = title, location = location.ifBlank { null },
                             time = parsedTime ?: it.time,
-                            dateLabel = date?.text?.replaceFirstChar { c -> c.titlecase() } ?: it.dateLabel,
-                            startMillis = millis ?: it.startMillis
+                            dateLabel = date?.text?.replaceFirstChar { c -> c.titlecase() }
+                                ?: if (it.weekdays.isEmpty()) it.dateLabel else "",
+                            startMillis = millis ?: it.startMillis,
+                            weekdays = emptySet()
                         )
                     }
                 },
@@ -199,6 +239,21 @@ fun VerificationCard(
                 reminders = current.reminders.map { if (it.id != target.id) it else it.copy(title = title, timeLabel = whenText, scheduledTimeMillis = millis ?: it.scheduledTimeMillis) }
             )
             editing = null
+        }
+    }
+}
+
+@Composable
+private fun ConflictWarning(titles: String, free: Long?, onUse: (Long, String) -> Unit) {
+    Column(Modifier.padding(start = 74.dp)) { // under the item title
+        Text(
+            stringResource(R.string.verify_conflict, titles),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.error
+        )
+        if (free != null) {
+            val time = Instant.ofEpochMilli(free).atZone(ZoneId.systemDefault()).toLocalTime().toString()
+            TextButton(onClick = { onUse(free, time) }, modifier = Modifier.offset(x = (-12).dp)) { Text(stringResource(R.string.verify_use_free, time)) }
         }
     }
 }
